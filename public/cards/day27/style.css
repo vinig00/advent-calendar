@@ -1,0 +1,64 @@
+/* City of Stars — day 27 */
+:root{--city-lamp:url("../../assets/images/day27-lamp.webp?v=__BUILD_VERSION__")}
+.city-scene{position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(180deg,#06051f1a,#0806200a 50%,#0604164a),url("../../assets/images/day27-city-background.png?v=__BUILD_VERSION__") center/cover no-repeat;opacity:0;transition:opacity .65s ease}
+body.city-hover .city-scene,body.city-open .city-scene{opacity:1}
+body.city-hover{--gold:#e5d4ff;--line:#c6a9ff66;--cream:#fff8f4;--muted:#e4dcfa}
+body.city-hover .door:not(.city-door){filter:brightness(.65);opacity:.8}
+body.city-open .page,body.city-open .snow{opacity:0;pointer-events:none}
+.page,.snow{transition:opacity .36s ease}
+.door{transition:transform .28s,box-shadow .28s,filter .28s,opacity .36s}
+:root{--seb-logo:url("../../assets/images/day27-sebs-logo.webp?v=__BUILD_VERSION__")}
+/* The first door keeps its tall portrait footprint and the common calendar face. */
+.door.city-door{--base:#03072e;--light:#11153f;aspect-ratio:941 / 1672;align-self:stretch;min-height:0;width:100%;transition:transform .28s,box-shadow .28s,filter .28s,opacity .36s,border-color .55s,border-radius .55s}
+.door.city-door.is-open{--base:#03072e;--light:#11153f}
+.door.city-door::before{transition:opacity .55s ease}
+.city-front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;opacity:1;pointer-events:none;transition:opacity .55s ease}
+.city-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .55s ease;z-index:2;overflow:hidden}
+.city-door .lamp-photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;z-index:0;pointer-events:none}
+.city-preview .city-label,.city-preview .status{position:relative;z-index:2}
+.city-preview .city-date{z-index:2}
+.city-front .ornament{height:52px;min-height:52px}
+.seb-logo{display:block;width:60px;height:60px;background:var(--seb-logo) center/contain no-repeat;filter:invert(1) sepia(1) saturate(2.3) brightness(.94);mix-blend-mode:screen}
+@supports (mask-composite:exclude) and (mask-mode:luminance){
+ .seb-logo{background:#f4dba4;filter:none;mix-blend-mode:normal;mask-image:linear-gradient(#fff,#fff),var(--seb-logo);mask-mode:alpha,luminance;mask-size:100% 100%,contain;mask-position:center;mask-repeat:no-repeat;mask-composite:exclude}
+}
+body.city-hover .door.city-door{border-color:transparent;border-radius:0}
+body.city-hover .city-door::before{opacity:0}
+body.city-hover .city-front{opacity:0}
+body.city-hover .city-preview{opacity:1}
+@media(max-width:900px){.seb-logo{width:52px;height:52px}.city-front{padding:15px 8px}}
+@media(max-width:650px){.seb-logo{width:46px;height:46px}.city-front .ornament{height:36px;min-height:36px}}
+.city-date{position:absolute;top:15px;left:15px;font:normal 28px/1 Georgia,serif;color:#fff4ea;text-shadow:0 2px 8px #000}
+.city-date small{display:block;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin-top:5px}
+.city-label{font:normal clamp(17px,2.1vw,25px)/1.15 Georgia,serif;color:#fff8f6;padding:0 10px;text-shadow:0 2px 10px #000;text-wrap:balance}
+.city-preview .status{color:#e6d9fc;margin:9px 0 19px;font-size:12px}
+body.city-hover .door.city-door{box-shadow:0 18px 36px #06041da0,0 0 30px #a48aff70;border-color:transparent}
+
+.sound-toggle{border:1px solid var(--line);border-radius:999px;background:#10172b99;padding:6px 12px;color:var(--gold);font-size:12px;white-space:nowrap;backdrop-filter:blur(8px)}
+.sound-toggle:hover{background:#272446}
+.top-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+#cityDialog{max-width:none;width:min(78vw, calc((100svh - 104px) * 804 / 604), 920px);padding:0;border:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none;color:#fff}
+#cityDialog[open]{animation:none}
+#cityDialog::backdrop{background:#08051d65;backdrop-filter:none}
+.cinema-frame{position:relative;overflow:hidden;width:100%;aspect-ratio:804 / 604;background:transparent;border-radius:0}
+.cinema-frame img{display:block;width:100%;height:100%;object-fit:contain;max-width:none}
+.cinema-cover{position:absolute;inset:0;background:#0b0c35 var(--city-lamp) center/cover no-repeat;opacity:0;pointer-events:none}
+.city-close{position:absolute;top:calc(-44px);right:0;width:36px;height:36px;border:0;border-radius:50%;font:normal 28px/1 system-ui;background:#0b0a2699;color:#fff}
+.sound-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.volume-control{display:flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:#10172b99;color:var(--gold);font-size:12px;backdrop-filter:blur(8px);white-space:nowrap;min-width:0}
+.volume-control input[type=range]{width:90px;min-width:45px;margin:0;accent-color:#e5d4ff;cursor:pointer}
+.volume-control output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.city-sound{position:absolute;bottom:-44px;right:0;justify-content:flex-end;max-width:100%;flex-wrap:nowrap}
+@media(max-width:650px){.topbar{flex-wrap:wrap;gap:8px}.top-actions{margin-left:auto}.top-actions .sound-controls{gap:5px}.volume-control{padding:5px 7px}.volume-control input[type=range]{width:66px}.city-sound{left:0;right:0;justify-content:center;bottom:-44px}}
+@media(max-width:370px){.top-actions{justify-content:flex-start;margin-left:0}.sound-toggle{font-size:11px}.city-sound .volume-control input[type=range]{width:55px}}
+
+
+@media(max-width:650px){.city-date{font-size:22px;top:12px;left:12px}.city-preview .status{margin-bottom:13px}.top-actions{gap:7px}.sound-toggle{padding:5px 9px}.year{font-size:11px}#cityDialog{width:min(calc(100vw - 26px), calc((100svh - 112px) * 804 / 604))}}
+
+/* The dialogue is anchored to the transparent collage, not the viewport. */
+.cinema-frame{container-type:inline-size}
+.city-dialogue{position:absolute;inset:0;pointer-events:none;z-index:1}
+.city-caption{position:absolute;top:var(--y);left:var(--x);color:#fff;font-size:var(--fs);line-height:1.10;font-weight:700;font-family:Arial,Helvetica,sans-serif;white-space:nowrap;letter-spacing:-.025em;text-shadow:0 1px 3px #000b}
+.city-caption.serif{font-family:"Times New Roman",Georgia,serif;letter-spacing:-.014em}
+.city-caption.centered{width:var(--w);text-align:center}
+.cinema-cover{z-index:2}

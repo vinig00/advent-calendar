@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142238">
+<meta name="description" content="Пять маленьких новогодних сюрпризов — с 29 декабря по 2 января.">
+<title>Пять дней до чуда — адвент-календарь</title>
+<link rel="stylesheet" href="./css/calendar.css?v=__BUILD_VERSION__">
+<link rel="stylesheet" href="./cards/day27/style.css?v=__BUILD_VERSION__">
+</head>
+<body>
+<div class="city-scene" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"></div>
+<div class="page">
+<header class="topbar"><div class="brand"><span class="star" aria-hidden="true">✦</span> Адвент-календарь</div><div class="top-actions"><div class="sound-controls"><button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="pageVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="pageVolumeValue" for="pageVolume">76%</output></label></div><div class="year" id="calendarYear">2026–2027</div></div></header>
+<main>
+<section class="hero">
+<p class="eyebrow" id="calendarPeriod">29 декабря – 2 января</p>
+<h1>Пять дней <em>до чуда</em></h1>
+<p class="intro">Пять дней, пять маленьких историй об этом годе.</p>
+<div class="timer"><span aria-hidden="true">✧</span><span id="countdown">До открытия календаря осталось…</span></div>
+</section>
+<section aria-label="Окошки адвент-календаря">
+<div class="cal-head"><h2>Открывай по очереди</h2><div class="progress-area"><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressBar"></div></div><span id="progressText">Открыто 0 из 5</span></div></div>
+<div class="calendar" id="calendar"></div>
+<p class="preview-banner" id="previewBanner" aria-live="polite"></p>
+</section>
+</main>
+<footer><span>Окошки открываются по московскому времени</span><button type="button" class="preview" id="previewToggle">Предпросмотр</button></footer>
+</div>
+<dialog id="surprise" aria-labelledby="modalHeading"><button type="button" class="close" id="closeDialog" aria-label="Закрыть">×</button><div class="modal-icon" id="modalIcon" aria-hidden="true"></div><div class="modal-date" id="modalDate"></div><h2 id="modalHeading"></h2><p id="modalText"></p><div class="modal-task" id="task"><strong>Маленькое задание</strong><span id="taskText"></span></div><button type="button" class="primary" id="modalButton">Хорошо</button></dialog>
+
+<script defer src="./js/config.js?v=__BUILD_VERSION__"></script>
+<script defer src="./cards/day27/template.js?v=__BUILD_VERSION__"></script>
+<script defer src="./js/calendar.js?v=__BUILD_VERSION__"></script>
+<script defer src="./cards/day27/card.js?v=__BUILD_VERSION__"></script>
+</body>
+</html>

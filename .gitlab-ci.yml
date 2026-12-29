@@ -1,0 +1,16 @@
+# GitLab Pages — publish the static site on each push to the default branch.
+image: alpine:3.22
+
+stages:
+  - deploy
+
+deploy-pages:
+  stage: deploy
+  script:
+    - test -s public/index.html
+    # Change resource URLs on deployment so browsers pull the version from this commit.
+    - find public -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' \) -exec sed -i "s/__BUILD_VERSION__/${CI_COMMIT_SHORT_SHA}/g" {} +
+    - printf '{"commit":"%s","deployed_at":"%s"}\n' "$CI_COMMIT_SHA" "$CI_PIPELINE_CREATED_AT" > public/version.json
+  pages: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
