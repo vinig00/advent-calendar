@@ -46,7 +46,7 @@ function selectTrack(track){
    soundReady=false;soundLabels();
  });
 }
-function cityPreviewActive(){return (preview||canOpen(27))&&cityHover&&!cityOpen&&!dialog.open}
+function cityPreviewActive(){return canOpen(27)&&cityHover&&!cityOpen&&!dialog.open}
 function refreshCity(){
  const hover=cityPreviewActive();
  document.body.classList.toggle("city-hover",hover);
@@ -82,10 +82,10 @@ function clearCityAnimations(){
  for(const animation of previous) if(animation)animation.cancel();
 }
 function openCity(){
- if(cityOpen||closingCity)return;
+ if(!canOpen(27)||cityOpen||closingCity)return;
  clearCityAnimations();
  const b=$("door-27"),start=b.getBoundingClientRect();
- if(preview) previewOpened.add(27);else{opened.add(27);save()}
+ opened.add(27);save();
  // Clear hover so that the preview track never continues while the story is open.
  cityHover=false;cityFocus=false;cityOpen=true;
  refreshCity();render();cityDialog.showModal();

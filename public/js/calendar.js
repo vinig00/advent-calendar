@@ -6,13 +6,9 @@ const doors = [
   {day:31, icon:"★", title:"С Новым годом!", text:"Пусть 2027 год подарит тебе уют, счастье, здоровье и множество поводов улыбаться. Пусть всё самое важное сбудется!", task:"Встречай Новый год в хорошем настроении и помни: впереди целый год возможностей."}
 ];
 const unlockTime = slot => dateFor(slot).getTime() - msMskOffset;
-const newYear = Date.UTC(CALENDAR_START.year+1, 0, 1) - msMskOffset;
-const countdownTarget = DEVELOPMENT_MODE ? unlockTime(27) : newYear;
-const storageKey = "advent_"+CALENDAR_START.year+"_"+CALENDAR_START.month+"_"+CALENDAR_START.day+"_opened"+(DEVELOPMENT_MODE?"_dev":"");
+const storageKey = "advent_"+CALENDAR_START.year+"_"+CALENDAR_START.month+"_"+CALENDAR_START.day+"_opened";
 let opened = new Set();
 try{const data=JSON.parse(localStorage.getItem(storageKey)||"[]"); if(Array.isArray(data)) opened=new Set(data.filter(d=>doors.some(x=>x.day===d)))}catch{}
-let preview = new URLSearchParams(location.search).get("preview")==="1";
-let previewOpened = new Set();
 const $ = id=>document.getElementById(id);
 $("calendarYear").textContent=calendarYearLabel;
 $("calendarPeriod").textContent=calendarPeriodLabel;
@@ -22,12 +18,11 @@ const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify([...opened]))
 const canOpen=(day, now=calendarNow())=>now>=unlockTime(day);
 let previousCityAvailability=null;
 function render(){
-  const viewed=preview?new Set([...opened,...previewOpened]):opened;
   for(const d of doors){
     const button=$("door-"+d.day);
-    const available=preview||canOpen(d.day);
+    const available=canOpen(d.day);
     // An earlier opened door is only displayed once it becomes available.
-    const isOpened=available&&viewed.has(d.day);
+    const isOpened=available&&opened.has(d.day);
     button.classList.toggle("is-open",isOpened);
     button.classList.toggle("is-available",available&&!isOpened);
     const statusMarkup=isOpened?'✓ Открыто':available?'Открыть <span aria-hidden="true">✧</span>':'<span class="lockicon" aria-hidden="true"></span> Закрыто';
@@ -35,26 +30,19 @@ function render(){
     if(d.day===27)button.querySelector(".city-preview .status").innerHTML=statusMarkup;
     button.setAttribute("aria-label",dateLabel(d.day)+" — "+(isOpened?"открыто":available?"открыть сюрприз":"пока закрыто"));
   }
-  const currentCityAvailability=preview||canOpen(27);
+  const currentCityAvailability=canOpen(27);
   if(previousCityAvailability!==currentCityAvailability){previousCityAvailability=currentCityAvailability;refreshCity()}
-  const count=doors.filter(d=>(preview||canOpen(d.day))&&viewed.has(d.day)).length;
+  const count=doors.filter(d=>canOpen(d.day)&&opened.has(d.day)).length;
   $("progressText").textContent="Открыто "+count+" из 5";
   $("progressBar").style.width=count*20+"%";
-  $("previewToggle").textContent=preview?"Выйти из предпросмотра":"Предпросмотр";
-  $("previewBanner").textContent=preview?"Режим предпросмотра: доступны все окошки, прогресс не сохраняется.":DEVELOPMENT_MODE?"Режим разработки: условное время за 12 часов до открытия.":"";
 }
-function plural(n,a,b,c){return n%100>=11&&n%100<=14?c:n%10===1?a:n%10>=2&&n%10<=4?b:c}
-function tick(){
-  const delta=Math.max(0,countdownTarget-calendarNow()), mins=Math.floor(delta/60000), days=Math.floor(mins/1440), hrs=Math.floor(mins%1440/60), rem=mins%60;
-  $("countdown").textContent=delta<=0?(DEVELOPMENT_MODE?"Календарь открыт!":"С Новым годом!"):(DEVELOPMENT_MODE?"До открытия календаря: ":"До Нового года: ")+days+" "+plural(days,"день","дня","дней")+" · "+String(hrs).padStart(2,"0")+" ч · "+String(rem).padStart(2,"0")+" мин";
-  render();
-}
+function tick(){render()}
 function show(d){
-  const available=preview||canOpen(d.day);
+  const available=canOpen(d.day);
   $("modalDate").textContent=dateLabel(d.day);
   if(available && d.day===27){openCity();return}
   if(available){
-    if(preview) previewOpened.add(d.day); else {opened.add(d.day);save()}
+    opened.add(d.day);save();
     $("modalIcon").textContent=d.icon;$("modalHeading").textContent=d.title;$("modalText").textContent=d.text;
     $("task").hidden=false;$("taskText").textContent=d.task;$("modalButton").textContent="Здорово!";
   }else{
@@ -72,7 +60,6 @@ for(const d of doors){
   if(d.day===27) prepareCityDoor(b,d);
   b.addEventListener("click",()=>show(d));calendar.append(b);
 }
-$("previewToggle").addEventListener("click",()=>{preview=!preview;previewOpened.clear();render()});
 $("closeDialog").addEventListener("click",()=>dialog.close());
 $("modalButton").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("click",e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}});
