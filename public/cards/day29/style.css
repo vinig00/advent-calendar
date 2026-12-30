@@ -1,0 +1,29 @@
+/* 31 December — emerald and silver face, with a gold serpent silhouette. */
+.door.slytherin-door,.door.slytherin-door.is-open{
+  --base:#062b23;--light:#186044;
+  background:radial-gradient(ellipse at 50% 24%,#1b694c 0%,#104c38 44%,#082e25 100%);
+  border-color:#a6c1bd9c;
+  box-shadow:0 12px 24px #040b154d,inset 0 0 0 5px #00000024;
+}
+.door.slytherin-door::before{border-color:#b7d6d056}
+.door.slytherin-door::after{opacity:.035}
+.door.slytherin-door .ornament{position:relative;width:68px;height:52px;min-height:52px;overflow:visible}
+.slytherin-emblem{
+  position:absolute;display:block;left:50%;top:50%;width:68px;height:68px;
+  /* Preserve subtle gold contour lines rather than flattening the icon to a mask. */
+  background:url("../../assets/images/day29-snake-icon.png?v=__BUILD_VERSION__") center/contain no-repeat;
+  filter:saturate(.78) brightness(1.05);
+  transform:translate(-50%,-50%);
+}
+.door.slytherin-door .date-number{color:#eaf8f5;text-shadow:0 3px 13px #001c16a0}
+.door.slytherin-door .month{color:#bcd8d2}
+.door.slytherin-door .status{color:#e1f1ee}
+.door.slytherin-door .rule{background:#b4d2cc80}
+.door.slytherin-door .corner{color:#c0d8d5;opacity:.72}
+.door.slytherin-door.is-available{box-shadow:0 12px 24px #040b1560,0 0 0 1px #b4d2cca0,0 0 24px #a5e5ce33}
+.door.slytherin-door:hover{box-shadow:0 19px 36px #050c1a8c,0 0 28px #a5e5ce30}
+@media(min-width:651px) and (max-width:900px){.slytherin-emblem{width:62px;height:62px}}
+@media(max-width:650px){
+  .door.slytherin-door .ornament{height:36px;min-height:36px}
+  .slytherin-emblem{width:48px;height:48px}
+}

@@ -53,9 +53,17 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  assert.equal(ev('typeof debugMode'),'undefined');
  assert.equal(ev('typeof debugSlot'),'undefined');
  const second=get('door-28');
+ const third=get('door-29');
+ assert(third.classList.contains('slytherin-door'));
+ assert.match(third.innerHTML,/class="slytherin-emblem"/);
+ assert.match(third.innerHTML,/>31<\/span><span class="month">декабря/);
+ const albumMarkup=index.slice(index.indexOf('<div class="friends-album-grid">'),index.indexOf('</dialog>',index.indexOf('<div class="friends-album-grid">')));
+ assert.equal((albumMarkup.match(/class="friends-story-image"/g)||[]).length,4);
+ assert.equal((albumMarkup.match(/<p>/g)||[]).length,8);
+ assert.doesNotMatch(albumMarkup,/<(?:strong|b)(?:\s|>)/i);
  assert(second.classList.contains('friends-door'));
  assert.match(second.innerHTML,/class="friends-emblem"/);
- assert.match(second.innerHTML,/day28-door\.webp/);
+ assert.match(second.innerHTML,/day28-fashion\.png/);
  assert.match(second.innerHTML,/>30<small>декабря<\/small>/);
  assert.equal(ev('calendarPeriodLabel'),'29 декабря – 2 января');
  assert.equal(ev('calendarYearLabel'),'2026–2027');
@@ -127,10 +135,18 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  assert(body.classList.contains('city-hover'));assert(!body.classList.contains('friends-hover'));assert.equal(ev('loadedTrack'),'humming');
  card.fire('pointerleave');second.fire('pointerenter',{pointerType:'mouse'});await flush();
  second.fire('click');await flush();
- assert(get('surprise').open);assert.equal(get('modalText').textContent,'Содержимое карточки пока не добавлено.');
- assert(get('task').hidden);assert(!body.classList.contains('friends-hover'));assert(ev('cityAudio.paused'));
- get('closeDialog').fire('click');
- for(let slot=28;slot<=31;slot++){
+ assert(get('friendsAlbum').open);assert(!get('surprise').open);
+ assert(body.classList.contains('friends-open'));assert(!body.classList.contains('friends-hover'));
+ assert.equal(ev('loadedTrack'),'friendsAlbum');assert.match(ev('cityAudio.src'),/day28-ill-be-there-for-you\.mp3/);
+ assert(Math.abs(ev('cityAudio.volume')-.35*.45)<1e-9);
+ get('friendsAlbumVolume').value='80';get('friendsAlbumVolume').fire('input');
+ assert(Math.abs(ev('cityAudio.volume')-.8*.45)<1e-9);
+ assert.equal(get('pageVolume').value,'80');assert.equal(get('cityVolume').value,'80');
+ get('friendsAlbumSound').fire('click');await flush();assert(ev('cityAudio.paused'));
+ get('friendsAlbumSound').fire('click');await flush();assert(!ev('cityAudio.paused'));
+ get('friendsAlbumClose').fire('click');assert(!get('friendsAlbum').open);assert(ev('cityAudio.paused'));
+ for(let i=0;i<3;i++){second.fire('click');await flush();assert(get('friendsAlbum').open);get('friendsAlbum').fire('cancel');assert(!get('friendsAlbum').open);assert(ev('cityAudio.paused'));}
+ for(let slot=29;slot<=31;slot++){
    now=Date.UTC(2026,11,29+slot-27)-3*3600000;ev('tick()');
    get('door-'+slot).fire('click');
    assert.equal(get('modalHeading').textContent,'');
@@ -138,5 +154,5 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
    get('closeDialog').fire('click');
  }
  assert.equal(get('progressText').textContent,'Открыто 5 из 5');
- console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, three tracks, background switching, volume/mute and six open/close cycles');
+ console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, four tracks, album typography, Slytherin crest, background switching, volume/mute and open/close cycles');
 })().catch(e=>{console.error(e);process.exit(1)});

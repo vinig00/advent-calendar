@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="./css/calendar.css?v=__BUILD_VERSION__">
 <link rel="stylesheet" href="./cards/day27/style.css?v=__BUILD_VERSION__">
 <link rel="stylesheet" href="./cards/day28/style.css?v=__BUILD_VERSION__">
+<link rel="stylesheet" href="./cards/day29/style.css?v=__BUILD_VERSION__">
 </head>
 <body>
 <div class="city-scene" aria-hidden="true"></div>
-<div class="friends-scene" aria-hidden="true"></div>
+<div class="friends-scene" aria-hidden="true"><img class="friends-scene-image" src="./assets/images/day28-camp-background.png?v=__BUILD_VERSION__" width="1670" height="942" alt="" decoding="async" fetchpriority="high"></div>
 <div class="snow" aria-hidden="true"></div>
 <div class="page">
 <header class="topbar"><div class="top-actions"><div class="sound-controls"><button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="pageVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="pageVolumeValue" for="pageVolume">76%</output></label></div><div class="year" id="calendarYear">2026–2027</div></div></header>
@@ -30,6 +31,50 @@
 <footer><span>Окошки открываются по московскому времени</span></footer>
 </div>
 <dialog id="surprise" aria-labelledby="modalHeading"><button type="button" class="close" id="closeDialog" aria-label="Закрыть">×</button><div class="modal-icon" id="modalIcon" aria-hidden="true"></div><div class="modal-date" id="modalDate"></div><h2 id="modalHeading"></h2><p id="modalText"></p><div class="modal-task" id="task"><strong>Маленькое задание</strong><span id="taskText"></span></div><button type="button" class="primary" id="modalButton">Хорошо</button></dialog>
+
+<dialog id="friendsAlbum" aria-labelledby="friendsAlbumDate">
+  <div class="friends-album-backdrop" aria-hidden="true"><img class="friends-album-backdrop-image" src="./assets/images/day28-camp-background.png?v=__BUILD_VERSION__" width="1670" height="942" alt="" decoding="async"></div>
+  <div class="friends-album-content">
+    <header class="friends-album-header">
+      <button type="button" class="friends-album-back" id="friendsAlbumClose" aria-label="Вернуться к календарю">← К календарю</button>
+      <h2 id="friendsAlbumDate">30 декабря</h2>
+      <div class="sound-controls friends-album-sound">
+        <button type="button" class="sound-toggle" id="friendsAlbumSound" aria-pressed="false">♪ Включить звук</button>
+        <label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="friendsAlbumVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="friendsAlbumVolumeValue" for="friendsAlbumVolume">76%</output></label>
+      </div>
+    </header>
+    <div class="friends-album-grid">
+      <section class="friends-album-row">
+        <img class="friends-story-image" src="./assets/images/day28-story-01.webp?v=__BUILD_VERSION__" width="1254" height="1254" alt="Стелла и Эстер указывают друг на друга: You know! And you know!">
+        <div class="friends-story-text">
+          <p>Я люблю как ты проживаешь истории, как ты ощущаешь этот мир, и не только реальный, но и выдуманный. Глубина твоих чувств, переживаний и ощущений захватывает дух, а детальность с которой ты подходишь к проработке поражает воображение.</p>
+          <p>Ты мой любимый рассказчик (Сплетни ты тоже бодро обсуждаешь).</p>
+        </div>
+      </section>
+      <section class="friends-album-row">
+        <img class="friends-story-image" src="./assets/images/day28-story-02.webp?v=__BUILD_VERSION__" width="1448" height="1086" alt="Эстер и Стелла договариваются со стражником">
+        <div class="friends-story-text">
+          <p>Играть с тобой для меня всегда величайшее удовольствие. Да, мы играем в игры по разному, но именно поэтому это и интересно. Спасибо тебе за часы, что мы играли вместе.</p>
+          <p>Ты мой любимый компаньон</p>
+        </div>
+      </section>
+      <section class="friends-album-row">
+        <img class="friends-story-image" src="./assets/images/day28-story-03.webp?v=__BUILD_VERSION__" width="1254" height="1254" alt="После очистки жёсткого диска: Эстер и Стелла">
+        <div class="friends-story-text">
+          <p>Я люблю вместе с тобой жить. Переживать хорошее и плохое, и вокруг и между нами. Спасибо, что ты всегда вместе со мной, поддерживая меня, и даёшь мне поддерживать тебя.</p>
+          <p>Ты мой главный союзник</p>
+        </div>
+      </section>
+      <section class="friends-album-row">
+        <img class="friends-story-image" src="./assets/images/day28-story-04.webp?v=__BUILD_VERSION__" width="1254" height="1254" alt="Стелла, Эстер и друзья на диване перед фонтаном">
+        <div class="friends-story-text">
+          <p>И самое главное, ты мой лучший друг, за которого я благодарен вселенной</p>
+          <p>С новым годом. Твой подарок среди игрушек в спальне</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
 
 <script defer src="./js/config.js?v=__BUILD_VERSION__"></script>
 <script defer src="./cards/day27/template.js?v=__BUILD_VERSION__"></script>
