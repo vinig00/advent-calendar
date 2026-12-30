@@ -1,7 +1,7 @@
 // Audio files are the exact tracks supplied by the user.
-const cityTracks={humming:"./assets/music/day27-humming.mp3?v=__BUILD_VERSION__",summer:"./assets/music/day27-summer-montage.mp3?v=__BUILD_VERSION__"};
+const cityTracks={humming:"./assets/music/day27-humming.mp3?v=__BUILD_VERSION__",summer:"./assets/music/day27-summer-montage.mp3?v=__BUILD_VERSION__",bard:"./assets/music/day28-bard-dance.mp3?v=__BUILD_VERSION__"};
 const cityDialog=$("cityDialog"), cityAudio=$("cityAudio");
-let cityHover=false,cityFocus=false,cityOpen=false,soundMuted=false,soundReady=false,loadedTrack=null,desiredTrack=null,playToken=0;
+let cityHover=false,cityFocus=false,friendsHover=false,friendsFocus=false,cityOpen=false,soundMuted=false,soundReady=false,loadedTrack=null,desiredTrack=null,playToken=0;
 const volumeKey="advent_city_volume";
 let musicVolume=76;
 try{const saved=localStorage.getItem(volumeKey);if(saved!==null&&saved!==""&&Number.isFinite(Number(saved)))musicVolume=Math.max(0,Math.min(100,Math.round(Number(saved))))}catch{}
@@ -37,7 +37,7 @@ function selectTrack(track){
  if(loadedTrack!==track){cityAudio.src=cityTracks[track];loadedTrack=track;}
  cityAudio.currentTime=0;
  cityAudio.volume=musicVolume/100;
- cityAudio.loop=track==="humming";
+ cityAudio.loop=track==="humming"||track==="bard";
  cityAudio.play().then(()=>{
    if(ticket!==playToken)return;
    soundReady=true;soundLabels();
@@ -47,18 +47,21 @@ function selectTrack(track){
  });
 }
 function cityPreviewActive(){return canOpen(27)&&cityHover&&!cityOpen&&!dialog.open}
+function friendsPreviewActive(){return canOpen(28)&&(friendsHover||friendsFocus)&&!cityPreviewActive()&&!cityOpen&&!dialog.open}
+function activeMusicTrack(){return cityOpen?"summer":cityPreviewActive()?"humming":friendsPreviewActive()?"bard":null}
 function refreshCity(){
- const hover=cityPreviewActive();
+ const hover=cityPreviewActive(),friends=friendsPreviewActive();
  document.body.classList.toggle("city-hover",hover);
+ document.body.classList.toggle("friends-hover",friends);
  document.body.classList.toggle("city-open",cityOpen);
- selectTrack(soundMuted?null:cityOpen?"summer":hover?"humming":null);
+ selectTrack(soundMuted?null:activeMusicTrack());
 }
 function toggleSound(){
  if(soundReady&&!soundMuted){
    soundMuted=true;refreshCity();soundLabels();return;
  }
  soundMuted=false;
- const track=cityOpen?"summer":cityPreviewActive()?"humming":null;
+ const track=activeMusicTrack();
  if(track){desiredTrack=null;selectTrack(track);return;}
  // Use this explicit interaction to authorize later hover playback without audible sound.
  const ticket=++playToken;
@@ -87,7 +90,7 @@ function openCity(){
  const b=$("door-27"),start=b.getBoundingClientRect();
  opened.add(27);save();
  // Clear hover so that the preview track never continues while the story is open.
- cityHover=false;cityFocus=false;cityOpen=true;
+ cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;cityOpen=true;
  refreshCity();render();cityDialog.showModal();
  const end=cityDialog.getBoundingClientRect();
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -128,6 +131,6 @@ function closeCity(){
 $("cityClose").addEventListener("click",closeCity);
 cityDialog.addEventListener("cancel",e=>{e.preventDefault();closeCity()});
 cityDialog.addEventListener("click",e=>{if(e.target===cityDialog)closeCity()});
-dialog.addEventListener("close",()=>{cityHover=false;cityFocus=false;refreshCity()});
+dialog.addEventListener("close",()=>{cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;refreshCity()});
 
 tick();setInterval(tick,1000);

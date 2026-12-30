@@ -40,7 +40,7 @@ const context={Date:TestDate,document:{body,getElementById:get,createElement:()=
 vm.createContext(context);
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...index.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(m=>m[1].split('?')[0]);
-assert.equal(scripts.length,4);
+assert.equal(scripts.length,5);
 for(const script of scripts) vm.runInContext(fs.readFileSync(path.join(root,script),'utf8'),context,{filename:script});
 const ev=s=>vm.runInContext(s,context);const flush=()=>new Promise(r=>setImmediate(r));
 const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.cinema-cover');
@@ -49,6 +49,14 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  assert.doesNotMatch(index,/previewToggle|previewBanner|предпросмотр/i);
  assert.equal(ev('typeof preview'),'undefined');
  assert.equal(ev('typeof previewOpened'),'undefined');
+ assert.doesNotMatch(index,/debugToggle|debugDate|debug-controls|Режим отладки/i);
+ assert.equal(ev('typeof debugMode'),'undefined');
+ assert.equal(ev('typeof debugSlot'),'undefined');
+ const second=get('door-28');
+ assert(second.classList.contains('friends-door'));
+ assert.match(second.innerHTML,/class="friends-emblem"/);
+ assert.match(second.innerHTML,/day28-door\.webp/);
+ assert.match(second.innerHTML,/>30<small>декабря<\/small>/);
  assert.equal(ev('calendarPeriodLabel'),'29 декабря – 2 января');
  assert.equal(ev('calendarYearLabel'),'2026–2027');
  const expected=['29 декабря','30 декабря','31 декабря','1 января','2 января'];
@@ -64,6 +72,9 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  assert.match(get('door-31').innerHTML,/>2<\/span><span class="month">января/);
  assert(ev('doors.every(d=>!canOpen(d.day))'));
  assert.match(card.innerHTML,/class="seb-logo"/);
+ assert.doesNotMatch(card.innerHTML,/Город звёзд|city-label/);
+ assert.match(body.inserted,/aria-label="29 декабря"/);
+ assert(ev("doors.every(d=>!Object.hasOwn(d,'title'))"));
  card.fire('pointerenter',{pointerType:'mouse'});await flush();
  assert(!body.classList.contains('city-hover'));assert(ev('cityAudio.paused'));
  card.fire('click');assert(get('surprise').open);get('closeDialog').fire('click');
@@ -76,6 +87,7 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
    assert(!door.classList.contains('is-available'));
    door.fire('click');assert(!dialog.open);assert(get('surprise').open);
    assert.equal(get('modalHeading').textContent,'Всё в своё время');
+   assert.equal(get('modalHeading').hidden,false);
    get('closeDialog').fire('click');
    now=midnight;ev('tick()');
    for(let id=27;id<=31;id++)assert.equal(get('door-'+id).classList.contains('is-available'),id<=slot);
@@ -96,12 +108,35 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
   assert.equal(computed(dialog).opacity,'1');assert(ev('cityAudio.paused'));
  }
  assert.equal(get('progressText').textContent,'Открыто 1 из 5');
+ // Hovering on December 29 cannot reveal the next day's background or audio.
+ now=Date.UTC(2026,11,29,21)-1;ev('tick()');
+ second.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert(!body.classList.contains('friends-hover'));assert(ev('cityAudio.paused'));
+ // A card already under the pointer becomes active when Moscow midnight arrives.
+ now++;ev('tick()');await flush();
+ assert(body.classList.contains('friends-hover'));assert(!body.classList.contains('city-hover'));
+ assert.equal(ev('loadedTrack'),'bard');assert.match(ev('cityAudio.src'),/day28-bard-dance\.mp3/);
+ assert.equal(ev('cityAudio.loop'),true);assert.equal(ev('cityAudio.volume'),.35);assert(!ev('cityAudio.paused'));
+ second.fire('pointerleave');await flush();
+ assert(!body.classList.contains('friends-hover'));assert(ev('cityAudio.paused'));
+ second.fire('pointerenter',{pointerType:'mouse'});await flush();
+ get('soundToggle').fire('click');await flush();
+ assert(body.classList.contains('friends-hover'));assert(ev('cityAudio.paused'));
+ get('soundToggle').fire('click');await flush();assert(!ev('cityAudio.paused'));
+ card.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert(body.classList.contains('city-hover'));assert(!body.classList.contains('friends-hover'));assert.equal(ev('loadedTrack'),'humming');
+ card.fire('pointerleave');second.fire('pointerenter',{pointerType:'mouse'});await flush();
+ second.fire('click');await flush();
+ assert(get('surprise').open);assert.equal(get('modalText').textContent,'Содержимое карточки пока не добавлено.');
+ assert(get('task').hidden);assert(!body.classList.contains('friends-hover'));assert(ev('cityAudio.paused'));
+ get('closeDialog').fire('click');
  for(let slot=28;slot<=31;slot++){
    now=Date.UTC(2026,11,29+slot-27)-3*3600000;ev('tick()');
    get('door-'+slot).fire('click');
-   assert.equal(get('modalHeading').textContent,ev('doors['+(slot-27)+'].title'));
+   assert.equal(get('modalHeading').textContent,'');
+   assert.equal(get('modalHeading').hidden,true);
    get('closeDialog').fire('click');
  }
  assert.equal(get('progressText').textContent,'Открыто 5 из 5');
- console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, both tracks, volume and six open/close cycles');
+ console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, three tracks, background switching, volume/mute and six open/close cycles');
 })().catch(e=>{console.error(e);process.exit(1)});

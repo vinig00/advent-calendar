@@ -1,9 +1,9 @@
 const doors = [
-  {day:27, icon:"✦", title:"Город звёзд", text:"", task:""},
-  {day:28, icon:"✧", title:"Искра волшебства", text:"Вспомни, сколько хорошего произошло за этот год. Даже самые маленькие победы заслуживают внимания.", task:"Запиши три момента уходящего года, за которые ты благодарен."},
-  {day:29, icon:"✵", title:"Время для тепла", text:"Самые ценные подарки — это моменты, проведённые с теми, кто нам дорог.", task:"Напиши тёплое сообщение человеку, которого хочется порадовать."},
-  {day:30, icon:"❋", title:"Загадай желание", text:"Пусть в новом году будет больше открытий, смелых идей и приятных неожиданностей.", task:"Загадай желание на следующий год и сделай первый маленький шаг к нему."},
-  {day:31, icon:"★", title:"С Новым годом!", text:"Пусть 2027 год подарит тебе уют, счастье, здоровье и множество поводов улыбаться. Пусть всё самое важное сбудется!", task:"Встречай Новый год в хорошем настроении и помни: впереди целый год возможностей."}
+  {day:27, icon:"✦", text:"", task:""},
+  {day:28, icon:"✧", text:"Вспомни, сколько хорошего произошло за этот год. Даже самые маленькие победы заслуживают внимания.", task:"Запиши три момента уходящего года, за которые ты благодарен."},
+  {day:29, icon:"✵", text:"Самые ценные подарки — это моменты, проведённые с теми, кто нам дорог.", task:"Напиши тёплое сообщение человеку, которого хочется порадовать."},
+  {day:30, icon:"❋", text:"Пусть в новом году будет больше открытий, смелых идей и приятных неожиданностей.", task:"Загадай желание на следующий год и сделай первый маленький шаг к нему."},
+  {day:31, icon:"★", text:"Пусть 2027 год подарит тебе уют, счастье, здоровье и множество поводов улыбаться. Пусть всё самое важное сбудется!", task:"Встречай Новый год в хорошем настроении и помни: впереди целый год возможностей."}
 ];
 const unlockTime = slot => dateFor(slot).getTime() - msMskOffset;
 const storageKey = "advent_"+CALENDAR_START.year+"_"+CALENDAR_START.month+"_"+CALENDAR_START.day+"_opened";
@@ -16,7 +16,7 @@ document.querySelector('meta[name="description"]').setAttribute("content","Пя�
 const dialog=$("surprise"), calendar=$("calendar");
 const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify([...opened]))}catch{}};
 const canOpen=(day, now=calendarNow())=>now>=unlockTime(day);
-let previousCityAvailability=null;
+let previousCityAvailability=null,previousFriendsAvailability=null;
 function render(){
   for(const d of doors){
     const button=$("door-"+d.day);
@@ -28,10 +28,11 @@ function render(){
     const statusMarkup=isOpened?'✓ Открыто':available?'Открыть <span aria-hidden="true">✧</span>':'<span class="lockicon" aria-hidden="true"></span> Закрыто';
     button.querySelector(".status").innerHTML=statusMarkup;
     if(d.day===27)button.querySelector(".city-preview .status").innerHTML=statusMarkup;
+    if(d.day===28)button.querySelector(".friends-preview .status").innerHTML=statusMarkup;
     button.setAttribute("aria-label",dateLabel(d.day)+" — "+(isOpened?"открыто":available?"открыть сюрприз":"пока закрыто"));
   }
-  const currentCityAvailability=canOpen(27);
-  if(previousCityAvailability!==currentCityAvailability){previousCityAvailability=currentCityAvailability;refreshCity()}
+  const currentCityAvailability=canOpen(27),currentFriendsAvailability=canOpen(28);
+  if(previousCityAvailability!==currentCityAvailability||previousFriendsAvailability!==currentFriendsAvailability){previousCityAvailability=currentCityAvailability;previousFriendsAvailability=currentFriendsAvailability;refreshCity()}
   const count=doors.filter(d=>canOpen(d.day)&&opened.has(d.day)).length;
   $("progressText").textContent="Открыто "+count+" из 5";
   $("progressBar").style.width=count*20+"%";
@@ -43,10 +44,11 @@ function show(d){
   if(available && d.day===27){openCity();return}
   if(available){
     opened.add(d.day);save();
-    $("modalIcon").textContent=d.icon;$("modalHeading").textContent=d.title;$("modalText").textContent=d.text;
-    $("task").hidden=false;$("taskText").textContent=d.task;$("modalButton").textContent="Здорово!";
+    $("modalIcon").textContent=d.icon;$("modalHeading").textContent="";$("modalHeading").hidden=true;dialog.setAttribute("aria-labelledby","modalDate");$("modalText").textContent=d.text;
+    $("task").hidden=d.day===28;$("taskText").textContent=d.day===28?"":d.task;$("modalButton").textContent=d.day===28?"Закрыть":"Здорово!";
+    if(d.day===28){$("modalIcon").textContent="";$("modalText").textContent="Содержимое карточки пока не добавлено.";}
   }else{
-    $("modalIcon").textContent="❄";$("modalHeading").textContent="Всё в своё время";
+    $("modalIcon").textContent="❄";$("modalHeading").hidden=false;$("modalHeading").textContent="Всё в своё время";dialog.setAttribute("aria-labelledby","modalHeading");
     $("modalText").textContent="Этот маленький сюрприз откроется "+dateLabel(d.day)+" в 00:00 по московскому времени. Возвращайся!";
     $("task").hidden=true;$("modalButton").textContent="Буду ждать";
   }
@@ -58,6 +60,7 @@ for(const d of doors){
   const b=document.createElement("button");b.type="button";b.className="door";b.id="door-"+d.day;
   b.innerHTML='<span class="corner tl" aria-hidden="true">✧</span><span class="corner tr" aria-hidden="true">✧</span><span class="corner bl" aria-hidden="true">✧</span><span class="corner br" aria-hidden="true">✧</span><span class="ornament" aria-hidden="true">'+d.icon+'</span><span class="date-number">'+dateNumber(d.day)+'</span><span class="month">'+dateMonth(d.day)+'</span><span class="rule"></span><span class="status"></span>';
   if(d.day===27) prepareCityDoor(b,d);
+  if(d.day===28) prepareFriendsDoor(b,d);
   b.addEventListener("click",()=>show(d));calendar.append(b);
 }
 $("closeDialog").addEventListener("click",()=>dialog.close());

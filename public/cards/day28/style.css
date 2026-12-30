@@ -1,0 +1,33 @@
+/* The second card keeps the existing calendar face until its date arrives and it is hovered. */
+.door.friends-door{aspect-ratio:941 / 1672;align-self:stretch;min-height:0;width:100%;transition:transform .28s,box-shadow .28s,filter .28s,opacity .36s,border-color .55s,border-radius .55s}
+.friends-front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 14px;opacity:1;pointer-events:none;transition:opacity .55s ease}
+.friends-preview{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:0;pointer-events:none;transition:opacity .55s ease;z-index:2;overflow:hidden;background:#8570ac}
+.friends-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.friends-preview .city-date,.friends-preview .status{z-index:2;position:relative}
+.friends-preview .city-date{position:absolute}
+.friends-preview .status{margin:9px 0 19px;font-size:12px;color:#fff4ea;text-shadow:0 1px 5px #34234b}
+.friends-door:is(.is-available,.is-open):is(:hover,:focus-visible){filter:none;border-color:transparent;border-radius:0;box-shadow:0 18px 36px #06041da0,0 0 30px #a48aff40}
+.friends-door:is(.is-available,.is-open):is(:hover,:focus-visible) .friends-front{opacity:0}
+.friends-door:is(.is-available,.is-open):is(:hover,:focus-visible) .friends-preview{opacity:1}
+@media (hover:none){
+ .friends-door:is(.is-available,.is-open) .friends-front{opacity:0}
+ .friends-door:is(.is-available,.is-open) .friends-preview{opacity:1}
+}
+@media (max-width:650px){.friends-front{padding:15px 8px}.friends-preview .status{margin-bottom:13px}}
+@media (prefers-reduced-motion:reduce){.friends-front,.friends-preview{transition:none}}
+
+/* A monochromatic gold door-frame emblem replaces the generic star on the ordinary face. */
+.door.friends-door,.door.friends-door.is-open{--base:#b799f1;--light:#b99cf2;--ink:#33204e}
+.friends-front .ornament{height:52px;min-height:52px;overflow:visible}
+.friends-emblem{display:block;width:68px;height:68px;background:#f4dba4;mask:url("../../assets/images/day28-frame-icon.png?v=__BUILD_VERSION__") center/contain no-repeat;mask-mode:alpha;-webkit-mask:url("../../assets/images/day28-frame-icon.png?v=__BUILD_VERSION__") center/contain no-repeat}
+@media (max-width:900px){.friends-emblem{width:62px;height:62px}}
+@media (max-width:650px){.friends-front .ornament{height:36px;min-height:36px}.friends-emblem{width:48px;height:48px}}
+
+/* Second-day camp scene: same full-page crossfade as the first day. */
+.friends-scene{position:fixed;inset:0;pointer-events:none;z-index:0;background:#100d1c url("../../assets/images/day28-camp-background.png?v=__BUILD_VERSION__") center top/cover no-repeat;opacity:0;transition:opacity .65s ease}
+body.friends-hover .friends-scene{opacity:1}
+body.friends-hover{--gold:#ffdfb2;--line:#e6bc8a66;--cream:#fff8ee;--muted:#e9dfed}
+body.friends-hover .door:not(.friends-door){filter:brightness(.65);opacity:.8}
+body.friends-hover .door.friends-door{filter:none;opacity:1}
+@media (max-aspect-ratio:4/3){.friends-scene{background-size:contain;background-position:center top}}
+@media (prefers-reduced-motion:reduce){.friends-scene{transition:none}}

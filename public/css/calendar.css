@@ -57,6 +57,7 @@ dialog::backdrop{background:#07101ccb;backdrop-filter:blur(7px)}
 .close{position:absolute;right:13px;top:10px;border:0;background:transparent;color:#e9d8b8;font-size:27px;line-height:1;width:36px;height:36px}
 .modal-icon{font:normal 56px/1.1 Georgia,serif;color:#f6d395;margin:8px auto 10px}
 .modal-date{color:var(--gold);text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:700;margin-bottom:8px}
+dialog h2[hidden]{display:none}
 dialog h2{font:normal 34px/1.12 Georgia,serif;margin:8px 0 15px}
 dialog p{margin:0 auto 15px;font-size:17px;color:#f4e8d2;max-width:350px}
 .modal-task{border:1px solid #ecca8752;background:#ecca8710;border-radius:9px;padding:15px 13px;margin:20px auto 0;font-size:15px;line-height:1.45;color:#fff3d4}
