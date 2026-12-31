@@ -3,7 +3,7 @@ function prepareCityDoor(b,d){
   b.classList.add("city-door");
   const commonFace=b.innerHTML.replace('<span class="ornament" aria-hidden="true">'+d.icon+'</span>','<span class="ornament" aria-hidden="true"><span class="seb-logo"></span></span>');
   b.innerHTML='<div class="city-front">'+commonFace+'</div><div class="city-preview" aria-hidden="true"><img class="lamp-photo" alt="" src="./assets/images/day27-lamp.webp?v=__BUILD_VERSION__"><span class="city-date">'+dateNumber(d.day)+'<small>'+dateMonth(d.day)+'</small></span><span class="status"></span></div>';
-  b.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"){cityHover=true;friendsHover=false;friendsFocus=false;refreshCity()}});
+  b.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"){cityHover=true;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;refreshCity()}});
   b.addEventListener("pointerleave",()=>{cityHover=false;refreshCity()});
 
 }

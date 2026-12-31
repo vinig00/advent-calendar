@@ -13,10 +13,10 @@ const $ = id=>document.getElementById(id);
 $("calendarYear").textContent=calendarYearLabel;
 $("calendarPeriod").textContent=calendarPeriodLabel;
 document.querySelector('meta[name="description"]').setAttribute("content","Пять маленьких новогодних сюрпризов — "+calendarPeriodLabel+".");
-const dialog=$("surprise"), calendar=$("calendar"), friendsAlbum=$("friendsAlbum");
+const dialog=$("surprise"), calendar=$("calendar"), friendsAlbum=$("friendsAlbum"), slytherinGallery=$("slytherinGallery");
 const save=()=>{try{localStorage.setItem(storageKey,JSON.stringify([...opened]))}catch{}};
 const canOpen=(day, now=calendarNow())=>now>=unlockTime(day);
-let previousCityAvailability=null,previousFriendsAvailability=null;
+let previousCityAvailability=null,previousFriendsAvailability=null,previousSlytherinAvailability=null;
 function render(){
   for(const d of doors){
     const button=$("door-"+d.day);
@@ -29,10 +29,11 @@ function render(){
     button.querySelector(".status").innerHTML=statusMarkup;
     if(d.day===27)button.querySelector(".city-preview .status").innerHTML=statusMarkup;
     if(d.day===28)button.querySelector(".friends-preview .status").innerHTML=statusMarkup;
+    if(d.day===29)button.querySelector(".slytherin-preview .status").innerHTML=statusMarkup;
     button.setAttribute("aria-label",dateLabel(d.day)+" — "+(isOpened?"открыто":available?"открыть сюрприз":"пока закрыто"));
   }
-  const currentCityAvailability=canOpen(27),currentFriendsAvailability=canOpen(28);
-  if(previousCityAvailability!==currentCityAvailability||previousFriendsAvailability!==currentFriendsAvailability){previousCityAvailability=currentCityAvailability;previousFriendsAvailability=currentFriendsAvailability;refreshCity()}
+  const currentCityAvailability=canOpen(27),currentFriendsAvailability=canOpen(28),currentSlytherinAvailability=canOpen(29);
+  if(previousCityAvailability!==currentCityAvailability||previousFriendsAvailability!==currentFriendsAvailability||previousSlytherinAvailability!==currentSlytherinAvailability){previousCityAvailability=currentCityAvailability;previousFriendsAvailability=currentFriendsAvailability;previousSlytherinAvailability=currentSlytherinAvailability;refreshCity()}
   const count=doors.filter(d=>canOpen(d.day)&&opened.has(d.day)).length;
   $("progressText").textContent="Открыто "+count+" из 5";
   $("progressBar").style.width=count*20+"%";
@@ -43,6 +44,7 @@ function show(d){
   $("modalDate").textContent=dateLabel(d.day);
   if(available && d.day===27){openCity();return}
   if(available && d.day===28){openFriendsAlbum();return}
+  if(available && d.day===29){openSlytherinGallery();return}
   if(available){
     opened.add(d.day);save();
     $("modalIcon").textContent=d.icon;$("modalHeading").textContent="";$("modalHeading").hidden=true;dialog.setAttribute("aria-labelledby","modalDate");$("modalText").textContent=d.text;
@@ -56,9 +58,63 @@ function show(d){
   dialog.showModal();
   refreshCity();
 }
+
+// 31 December: introductory text, eight original attachments, and the final text page.
+let orbPages=[],orbIndex=0,orbFade=null;
+function getOrbPages(){
+ return [{"kind":"text","alt":"Текст первой страницы"},{"src":"./assets/images/day29-gallery-01.webp?v=__BUILD_VERSION__","alt":"Четыре героини лежат рядом на каменном полу","position":"center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-02.webp?v=__BUILD_VERSION__","alt":"Две героини танцуют в солнечном саду","position":"70% center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-03.webp?v=__BUILD_VERSION__","alt":"Четыре героини в светлых платьях среди цветов","position":"center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-04.webp?v=__BUILD_VERSION__","alt":"Девушка в светлом платье с венком в саду","position":"35% center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-05.webp?v=__BUILD_VERSION__","alt":"Портрет рыжеволосой девушки","position":"55% center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-06.webp?v=__BUILD_VERSION__","alt":"Две девушки танцуют в зале","position":"center 38%","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-07.webp?v=__BUILD_VERSION__","alt":"Две героини наблюдают за танцующей парой","position":"48% center","fit":"cover","padding":"0"},{"src":"./assets/images/day29-gallery-08.webp?v=__BUILD_VERSION__","alt":"Участники представления выходят на поклон","position":"center","fit":"cover","padding":"0"},{"kind":"final-text","alt":"Заключительное поздравление"}];
+}
+function renderOrbPage(){
+ if(!orbPages.length)return;
+ const page=orbPages[orbIndex],image=$("orbVisionImage"),text=$("orbVisionText"),finalText=$("orbVisionFinalText");
+ const introPage=page.kind==="text",finalPage=page.kind==="final-text",textPage=introPage||finalPage;
+ if(orbFade){orbFade.cancel();orbFade=null}
+ $("orbVision").classList.toggle("is-text",textPage);
+ image.hidden=textPage;text.hidden=!introPage;finalText.hidden=!finalPage;
+ if(textPage){(finalPage?finalText:text).scrollTop=0}
+ else{
+  image.src=page.src;image.alt=page.alt;image.style.objectPosition=page.position||"center";
+  image.style.objectFit=page.fit||"cover";image.style.padding=page.padding||"0";
+ }
+ $("orbCount").textContent=(orbIndex+1)+" / "+orbPages.length;
+ const target=finalPage?finalText:introPage?text:image;
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&typeof target.animate==="function"){
+  orbFade=target.animate([{opacity:.15},{opacity:1}],{duration:280,easing:"ease-out"});
+ }
+}
+function stepOrb(direction){
+ if(!slytherinGallery.open||!orbPages.length)return;
+ orbIndex=(orbIndex+direction+orbPages.length)%orbPages.length;
+ renderOrbPage();
+}
+function openSlytherinGallery(){
+ if(!canOpen(29)||slytherinGallery.open||dialog.open||friendsAlbum.open||cityOpen)return;
+ cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;
+ orbPages=getOrbPages();orbIndex=0;
+ $("slytherinGalleryDate").textContent=dateLabel(29);
+ renderOrbPage();slytherinGallery.showModal();slytherinGallery.scrollTop=0;
+ opened.add(29);save();render();refreshCity();
+ $("slytherinGalleryClose").focus({preventScroll:true});
+}
+function closeSlytherinGallery(){if(slytherinGallery.open)slytherinGallery.close()}
+$("orbPrev").addEventListener("click",()=>stepOrb(-1));
+$("orbNext").addEventListener("click",()=>stepOrb(1));
+$("slytherinGalleryClose").addEventListener("click",closeSlytherinGallery);
+slytherinGallery.addEventListener("keydown",event=>{
+ if(event.target.id==="slytherinGalleryVolume")return;
+ if(event.key==="ArrowLeft"){event.preventDefault();stepOrb(-1)}
+ else if(event.key==="ArrowRight"){event.preventDefault();stepOrb(1)}
+});
+slytherinGallery.addEventListener("cancel",event=>{event.preventDefault();closeSlytherinGallery()});
+slytherinGallery.addEventListener("close",()=>{
+ if(orbFade){orbFade.cancel();orbFade=null}
+ cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;
+ $("door-29").focus({preventScroll:true});slytherinHover=false;slytherinFocus=false;refreshCity();
+});
+
 function openFriendsAlbum(){
-  if(!canOpen(28)||friendsAlbum.open||cityOpen||dialog.open)return;
-  cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;
+  if(!canOpen(28)||friendsAlbum.open||cityOpen||dialog.open||slytherinGallery.open)return;
+  cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;
   $("friendsAlbumDate").textContent=dateLabel(28);
   friendsAlbum.showModal();
   friendsAlbum.scrollTop=0;
@@ -71,7 +127,7 @@ $("friendsAlbumClose").addEventListener("click",closeFriendsAlbum);
 friendsAlbum.addEventListener("cancel",e=>{e.preventDefault();closeFriendsAlbum()});
 friendsAlbum.addEventListener("close",()=>{
   document.body.classList.toggle("friends-open",false);
-  cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;
+  cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;
   $("door-28").focus({preventScroll:true});
   friendsFocus=false;refreshCity();
 });
@@ -83,6 +139,17 @@ for(const d of doors){
   if(d.day===29){
     b.classList.add("slytherin-door");
     b.innerHTML=b.innerHTML.replace('<span class="ornament" aria-hidden="true">'+d.icon+'</span>','<span class="ornament" aria-hidden="true"><span class="slytherin-emblem"></span></span>');
+    b.insertAdjacentHTML("beforeend",'<div class="slytherin-preview" aria-hidden="true"><div class="slytherin-portrait-stage"><img class="slytherin-photo" alt="" src="./assets/images/day29-portrait.png?v=__BUILD_VERSION__" width="941" height="1672" decoding="async" draggable="false"><div class="slytherin-hover-orb" aria-hidden="true"><img id="slytherinHoverFrame0" class="slytherin-hover-frame is-active" src="./assets/images/day29-hover-01.webp?v=__BUILD_VERSION__" style="object-position:center" alt="" decoding="async" draggable="false"><img id="slytherinHoverFrame1" class="slytherin-hover-frame" src="./assets/images/day29-hover-02.webp?v=__BUILD_VERSION__" style="object-position:center" alt="" decoding="async" draggable="false"><img id="slytherinHoverFrame2" class="slytherin-hover-frame" src="./assets/images/day29-hover-03.webp?v=__BUILD_VERSION__" style="object-position:center 20%" alt="" decoding="async" draggable="false"><img id="slytherinHoverFrame3" class="slytherin-hover-frame" src="./assets/images/day29-hover-04.webp?v=__BUILD_VERSION__" style="object-position:center" alt="" decoding="async" draggable="false"><img id="slytherinHoverFrame4" class="slytherin-hover-frame" src="./assets/images/day29-hover-05.webp?v=__BUILD_VERSION__" style="object-position:center" alt="" decoding="async" draggable="false"><img id="slytherinHoverFrame5" class="slytherin-hover-frame" src="./assets/images/day29-hover-06.webp?v=__BUILD_VERSION__" style="object-position:center 30%" alt="" decoding="async" draggable="false"></div></div><span class="city-date">'+dateNumber(d.day)+'<small>'+dateMonth(d.day)+'</small></span><span class="status"></span></div>');
+  }
+  b.insertAdjacentHTML("beforeend",'<span class="slytherin-fill" aria-hidden="true"></span>');
+  const bronzeFrame=document.createElement("img");
+  bronzeFrame.className="slytherin-frame";bronzeFrame.src=$("slytherin-frame-asset").src;
+  bronzeFrame.alt="";bronzeFrame.draggable=false;bronzeFrame.setAttribute("aria-hidden","true");b.append(bronzeFrame);
+  if(d.day===29){
+    b.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch"){slytherinHover=true;slytherinFocus=false;cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;refreshCity()}});
+    b.addEventListener("pointerleave",()=>{slytherinHover=false;refreshCity()});
+    b.addEventListener("focus",()=>{if(b.matches(":focus-visible")){slytherinFocus=true;cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;refreshCity()}});
+    b.addEventListener("blur",()=>{slytherinFocus=false;refreshCity()});
   }
   b.addEventListener("click",()=>show(d));calendar.append(b);
 }

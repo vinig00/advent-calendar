@@ -33,10 +33,11 @@ function computed(el){
  return style;
 }
 let now=Date.UTC(2026,11,28,12);
+const intervals=new Map();let intervalId=0;
 class TestDate extends Date {static now(){return now}}
 const context={Date:TestDate,document:{body,getElementById:get,createElement:()=>new El,querySelector:get},
  location:{search:'?preview=1'},URLSearchParams,localStorage:{getItem:()=>null,setItem(){}},
- matchMedia:()=>({matches:false}),getComputedStyle:computed,setInterval(){},console};
+ matchMedia:()=>({matches:false}),getComputedStyle:computed,setInterval(cb,ms){const id=++intervalId;intervals.set(id,{cb,ms});return id},clearInterval(id){intervals.delete(id)},console};
 vm.createContext(context);
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const scripts=[...index.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(m=>m[1].split('?')[0]);
@@ -146,7 +147,40 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  get('friendsAlbumSound').fire('click');await flush();assert(!ev('cityAudio.paused'));
  get('friendsAlbumClose').fire('click');assert(!get('friendsAlbum').open);assert(ev('cityAudio.paused'));
  for(let i=0;i<3;i++){second.fire('click');await flush();assert(get('friendsAlbum').open);get('friendsAlbum').fire('cancel');assert(!get('friendsAlbum').open);assert(ev('cityAudio.paused'));}
- for(let slot=29;slot<=31;slot++){
+ // The third card stays locked until Moscow midnight on December 31.
+ const unlock=Date.UTC(2026,11,30,21),gallery=get('slytherinGallery');
+ now=unlock-1;ev('tick()');third.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert(!body.classList.contains('slytherin-hover'));assert(ev('cityAudio.paused'));
+ assert.equal(ev('slytherinHoverTimer'),null);
+ now=unlock;ev('tick()');await flush();
+ assert(body.classList.contains('slytherin-hover'));
+ assert.equal(ev('loadedTrack'),'slytherinHover');assert.match(ev('cityAudio.src'),/day29-catherine-howards-fate\.mp3/);
+ const hoverTimer=ev('slytherinHoverTimer');
+ assert.equal(intervals.get(hoverTimer).ms,2500);
+ function frameIs(n){for(let i=0;i<6;i++)assert.equal(get('slytherinHoverFrame'+i).classList.contains('is-active'),i===n)}
+ frameIs(0);for(let n=1;n<=6;n++){intervals.get(hoverTimer).cb();frameIs(n%6)}
+ third.fire('pointerleave');assert(!body.classList.contains('slytherin-hover'));assert(ev('cityAudio.paused'));assert(!intervals.has(hoverTimer));
+ third.fire('pointerenter',{pointerType:'mouse'});frameIs(0);third.fire('click');await flush();
+ assert(gallery.open);assert(!body.classList.contains('slytherin-hover'));assert.equal(ev('slytherinHoverTimer'),null);
+ assert.equal(ev('loadedTrack'),'slytherinAlbum');assert.match(ev('cityAudio.src'),/day29-silver-springs\.mp3/);
+ assert.equal(ev('cityAudio.loop'),true);
+ function checkPage(n){
+   assert.equal(get('orbCount').textContent,n+' / 10');
+   assert.equal(get('orbVisionText').hidden,n!==1);assert.equal(get('orbVisionFinalText').hidden,n!==10);
+   assert.equal(get('orbVisionImage').hidden,n===1||n===10);
+   if(n>1&&n<10)assert.match(get('orbVisionImage').src,new RegExp('day29-gallery-'+String(n-1).padStart(2,'0')+'\\.webp'));
+ }
+ checkPage(1);for(let n=2;n<=10;n++){get('orbNext').fire('click');checkPage(n)}
+ assert.match(index,/С новым годом, твой подарок под ёлкой/);
+ assert.doesNotMatch(index,/на ведьмовской полке в гостиной/);
+ get('orbNext').fire('click');checkPage(1);get('orbPrev').fire('click');checkPage(10);
+ gallery.fire('keydown',{key:'ArrowRight'});checkPage(1);
+ get('slytherinGalleryVolume').value='35';get('slytherinGalleryVolume').fire('input');assert.equal(ev('cityAudio.volume'),.35);assert.equal(get('pageVolume').value,'35');
+ get('slytherinGallerySound').fire('click');await flush();assert(ev('cityAudio.paused'));
+ get('slytherinGallerySound').fire('click');await flush();assert(!ev('cityAudio.paused'));
+ get('slytherinGalleryClose').fire('click');assert(!gallery.open);assert(ev('cityAudio.paused'));
+ third.fire('click');checkPage(1);gallery.fire('cancel');assert(!gallery.open);
+ for(let slot=30;slot<=31;slot++){
    now=Date.UTC(2026,11,29+slot-27)-3*3600000;ev('tick()');
    get('door-'+slot).fire('click');
    assert.equal(get('modalHeading').textContent,'');
@@ -154,5 +188,5 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
    get('closeDialog').fire('click');
  }
  assert.equal(get('progressText').textContent,'Открыто 5 из 5');
- console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, four tracks, album typography, Slytherin crest, background switching, volume/mute and open/close cycles');
+ console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, six tracks, album typography, Slytherin gallery and hover cycles, background switching, volume/mute and open/close cycles');
 })().catch(e=>{console.error(e);process.exit(1)});

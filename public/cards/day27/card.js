@@ -1,7 +1,7 @@
 // Audio files are the exact tracks supplied by the user.
-const cityTracks={humming:"./assets/music/day27-humming.mp3?v=__BUILD_VERSION__",summer:"./assets/music/day27-summer-montage.mp3?v=__BUILD_VERSION__",bard:"./assets/music/day28-bard-dance.mp3?v=__BUILD_VERSION__",friendsAlbum:"./assets/music/day28-ill-be-there-for-you.mp3?v=__BUILD_VERSION__"};
+const cityTracks={humming:"./assets/music/day27-humming.mp3?v=__BUILD_VERSION__",summer:"./assets/music/day27-summer-montage.mp3?v=__BUILD_VERSION__",bard:"./assets/music/day28-bard-dance.mp3?v=__BUILD_VERSION__",friendsAlbum:"./assets/music/day28-ill-be-there-for-you.mp3?v=__BUILD_VERSION__",slytherinHover:"./assets/music/day29-catherine-howards-fate.mp3?v=__BUILD_VERSION__",slytherinAlbum:"./assets/music/day29-silver-springs.mp3?v=__BUILD_VERSION__"};
 const cityDialog=$("cityDialog"), cityAudio=$("cityAudio");
-let cityHover=false,cityFocus=false,friendsHover=false,friendsFocus=false,cityOpen=false,soundMuted=false,soundReady=false,loadedTrack=null,desiredTrack=null,playToken=0;
+let cityHover=false,cityFocus=false,friendsHover=false,friendsFocus=false,slytherinHover=false,slytherinFocus=false,cityOpen=false,soundMuted=false,soundReady=false,loadedTrack=null,desiredTrack=null,playToken=0;
 const volumeKey="advent_city_volume";
 let musicVolume=76;
 const albumTrackGain=.45; // The album track plays at 45% of the shared volume.
@@ -12,20 +12,20 @@ function setMusicVolume(value,persist=true){
  if(!Number.isFinite(n))return;
  musicVolume=Math.max(0,Math.min(100,Math.round(n)));
  cityAudio.volume=trackVolume(desiredTrack||loadedTrack);
- for(const [slider,valueLabel] of [["pageVolume","pageVolumeValue"],["cityVolume","cityVolumeValue"],["friendsAlbumVolume","friendsAlbumVolumeValue"]]){
+ for(const [slider,valueLabel] of [["pageVolume","pageVolumeValue"],["cityVolume","cityVolumeValue"],["friendsAlbumVolume","friendsAlbumVolumeValue"],["slytherinGalleryVolume","slytherinGalleryVolumeValue"]]){
    $(slider).value=String(musicVolume);
    $(slider).setAttribute("aria-valuetext",musicVolume+"%");
    $(valueLabel).textContent=musicVolume+"%";
  }
  if(persist)try{localStorage.setItem(volumeKey,String(musicVolume))}catch{}
 }
-for(const id of ["pageVolume","cityVolume","friendsAlbumVolume"]){
+for(const id of ["pageVolume","cityVolume","friendsAlbumVolume","slytherinGalleryVolume"]){
  $(id).addEventListener("input",e=>setMusicVolume(e.target.value));
 }
 setMusicVolume(musicVolume,false);
 function soundLabels(){
  const playingEnabled=!soundMuted&&soundReady;
- for(const id of ["soundToggle","citySound","friendsAlbumSound"]){
+ for(const id of ["soundToggle","citySound","friendsAlbumSound","slytherinGallerySound"]){
    $(id).textContent=playingEnabled?"♪ Выключить звук":"♪ Включить звук";
    $(id).setAttribute("aria-pressed",String(playingEnabled));
  }
@@ -39,7 +39,7 @@ function selectTrack(track){
  if(loadedTrack!==track){cityAudio.src=cityTracks[track];loadedTrack=track;}
  cityAudio.currentTime=0;
  cityAudio.volume=trackVolume(desiredTrack||loadedTrack);
- cityAudio.loop=track==="humming"||track==="bard"||track==="friendsAlbum";
+ cityAudio.loop=track==="humming"||track==="bard"||track==="friendsAlbum"||track==="slytherinHover"||track==="slytherinAlbum";
  cityAudio.play().then(()=>{
    if(ticket!==playToken)return;
    soundReady=true;soundLabels();
@@ -48,13 +48,38 @@ function selectTrack(track){
    soundReady=false;soundLabels();
  });
 }
-function cityPreviewActive(){return canOpen(27)&&cityHover&&!cityOpen&&!dialog.open&&!friendsAlbum.open}
-function friendsPreviewActive(){return canOpen(28)&&(friendsHover||friendsFocus)&&!cityPreviewActive()&&!cityOpen&&!dialog.open&&!friendsAlbum.open}
-function activeMusicTrack(){return friendsAlbum.open?(cityTracks.friendsAlbum?"friendsAlbum":null):cityOpen?"summer":cityPreviewActive()?"humming":friendsPreviewActive()?"bard":null}
+function cityPreviewActive(){return canOpen(27)&&cityHover&&!cityOpen&&!dialog.open&&!friendsAlbum.open&&!slytherinGallery.open}
+function friendsPreviewActive(){return canOpen(28)&&(friendsHover||friendsFocus)&&!cityPreviewActive()&&!cityOpen&&!dialog.open&&!friendsAlbum.open&&!slytherinGallery.open}
+function slytherinPreviewActive(){return canOpen(29)&&(slytherinHover||slytherinFocus)&&!cityPreviewActive()&&!friendsPreviewActive()&&!cityOpen&&!dialog.open&&!friendsAlbum.open&&!slytherinGallery.open}
+function activeMusicTrack(){return slytherinGallery.open?"slytherinAlbum":friendsAlbum.open?(cityTracks.friendsAlbum?"friendsAlbum":null):cityOpen?"summer":cityPreviewActive()?"humming":friendsPreviewActive()?"bard":slytherinPreviewActive()?"slytherinHover":null}
+
+// The miniature crystal ball only cycles while the unlocked third card is hovered.
+const SLYTHERIN_HOVER_FRAME_COUNT=6,SLYTHERIN_HOVER_FRAME_MS=2500;
+let slytherinHoverFrame=0,slytherinHoverTimer=null;
+function paintSlytherinHoverFrame(index){
+ for(let i=0;i<SLYTHERIN_HOVER_FRAME_COUNT;i++){
+  $("slytherinHoverFrame"+i).classList.toggle("is-active",i===index);
+ }
+}
+function syncSlytherinHoverGallery(active){
+ if(active){
+  if(slytherinHoverTimer!==null)return;
+  slytherinHoverFrame=0;paintSlytherinHoverFrame(slytherinHoverFrame);
+  slytherinHoverTimer=setInterval(()=>{
+   slytherinHoverFrame=(slytherinHoverFrame+1)%SLYTHERIN_HOVER_FRAME_COUNT;
+   paintSlytherinHoverFrame(slytherinHoverFrame);
+  },SLYTHERIN_HOVER_FRAME_MS);
+ }else if(slytherinHoverTimer!==null){
+  clearInterval(slytherinHoverTimer);slytherinHoverTimer=null;
+ }
+}
+
 function refreshCity(){
- const hover=cityPreviewActive(),friends=friendsPreviewActive();
+ const hover=cityPreviewActive(),friends=friendsPreviewActive(),slytherin=slytherinPreviewActive();
  document.body.classList.toggle("city-hover",hover);
  document.body.classList.toggle("friends-hover",friends);
+ document.body.classList.toggle("slytherin-hover",slytherin);
+ syncSlytherinHoverGallery(slytherin&&slytherinHover);
  document.body.classList.toggle("city-open",cityOpen);
  selectTrack(soundMuted?null:activeMusicTrack());
 }
@@ -78,6 +103,7 @@ function toggleSound(){
 $("soundToggle").addEventListener("click",toggleSound);
 $("citySound").addEventListener("click",toggleSound);
 $("friendsAlbumSound").addEventListener("click",toggleSound);
+$("slytherinGallerySound").addEventListener("click",toggleSound);
 let closingCity=false;
 let cityEntrance=null,cityCoverEntrance=null,cityExit=null;
 // A finished Web Animation with fill:"forwards" still affects styles.
@@ -88,12 +114,12 @@ function clearCityAnimations(){
  for(const animation of previous) if(animation)animation.cancel();
 }
 function openCity(){
- if(!canOpen(27)||cityOpen||closingCity||friendsAlbum.open)return;
+ if(!canOpen(27)||cityOpen||closingCity||friendsAlbum.open||slytherinGallery.open||dialog.open)return;
  clearCityAnimations();
  const b=$("door-27"),start=b.getBoundingClientRect();
  opened.add(27);save();
  // Clear hover so that the preview track never continues while the story is open.
- cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;cityOpen=true;
+ cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;cityOpen=true;
  refreshCity();render();cityDialog.showModal();
  const end=cityDialog.getBoundingClientRect();
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -134,6 +160,6 @@ function closeCity(){
 $("cityClose").addEventListener("click",closeCity);
 cityDialog.addEventListener("cancel",e=>{e.preventDefault();closeCity()});
 cityDialog.addEventListener("click",e=>{if(e.target===cityDialog)closeCity()});
-dialog.addEventListener("close",()=>{cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;refreshCity()});
+dialog.addEventListener("close",()=>{cityHover=false;cityFocus=false;friendsHover=false;friendsFocus=false;slytherinHover=false;slytherinFocus=false;refreshCity()});
 
 tick();setInterval(tick,1000);

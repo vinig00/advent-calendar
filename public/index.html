@@ -14,6 +14,8 @@
 <body>
 <div class="city-scene" aria-hidden="true"></div>
 <div class="friends-scene" aria-hidden="true"><img class="friends-scene-image" src="./assets/images/day28-camp-background.png?v=__BUILD_VERSION__" width="1670" height="942" alt="" decoding="async" fetchpriority="high"></div>
+<div class="slytherin-scene" aria-hidden="true"><img class="slytherin-scene-image" src="./assets/images/day29-common-room.png?v=__BUILD_VERSION__" width="1575" height="999" alt="" decoding="async" fetchpriority="high" draggable="false"></div>
+<img id="slytherin-frame-asset" src="./assets/images/day29-bronze-frame.png?v=__BUILD_VERSION__" alt="" hidden decoding="async" draggable="false">
 <div class="snow" aria-hidden="true"></div>
 <div class="page">
 <header class="topbar"><div class="top-actions"><div class="sound-controls"><button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="pageVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="pageVolumeValue" for="pageVolume">76%</output></label></div><div class="year" id="calendarYear">2026–2027</div></div></header>
@@ -31,6 +33,30 @@
 <footer><span>Окошки открываются по московскому времени</span></footer>
 </div>
 <dialog id="surprise" aria-labelledby="modalHeading"><button type="button" class="close" id="closeDialog" aria-label="Закрыть">×</button><div class="modal-icon" id="modalIcon" aria-hidden="true"></div><div class="modal-date" id="modalDate"></div><h2 id="modalHeading"></h2><p id="modalText"></p><div class="modal-task" id="task"><strong>Маленькое задание</strong><span id="taskText"></span></div><button type="button" class="primary" id="modalButton">Хорошо</button></dialog>
+
+<dialog id="slytherinGallery" aria-labelledby="slytherinGalleryDate">
+ <header class="orb-gallery-header">
+  <button type="button" class="orb-gallery-back" id="slytherinGalleryClose" aria-label="Вернуться к календарю">← К календарю</button>
+  <h2 class="orb-gallery-date" id="slytherinGalleryDate">31 декабря</h2>
+  <div class="sound-controls orb-gallery-sound"><button type="button" class="sound-toggle" id="slytherinGallerySound" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="slytherinGalleryVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="slytherinGalleryVolumeValue" for="slytherinGalleryVolume">76%</output></label></div>
+ </header>
+ <main class="orb-gallery-content">
+  <div class="orb-stage">
+   <img id="orbArt" class="orb-art" src="./assets/images/day29-crystal-ball.png?v=__BUILD_VERSION__" width="1254" height="1254" alt="" aria-hidden="true" decoding="async" draggable="false">
+   <div class="orb-vision" id="orbVision"><img id="orbVisionImage" alt="" draggable="false" hidden><div id="orbVisionText" lang="ru" tabindex="0" aria-label="Текст первой страницы" hidden>
+<p>Когда я с тобой разговариваю, когда наблюдаю за тобой, когда замечаю, то я вижу человека, который является чем-то намного большим, чем он сам. Постоянно ищет, находит и ищет снова. Изучает окружающий мир и себя, всесторонне наблюдая окружающее и всегда размышляя о происходящем.</p>
+<p>Всегда знакомится с собой в самых разных его представлениях.</p>
+<p>И мне кажется, что в этом году мы оба познакомились с очень важной частью тебя - Кармелитой Джонс. Лично я очень рад, что мы с ней познакомились.</p>
+<p>Меня очень радует, когда я вижу, когда вместе с ней вы проживаете чувства, кризисы, что это часть тебя, а не просто персонаж.</p>
+<p>Спасибо, что пускаешь меня в свой мир и делишься им со мной. Это самое интересное путешествие.</p>
+<p>Я бы очень хотел ещё послушать о приключениях её величества нетакуси</p>
+</div><div id="orbVisionFinalText" lang="ru" hidden><p>С новым годом, твой подарок под ёлкой</p></div></div>
+   <button id="orbPrev" class="orb-gallery-arrow" type="button" aria-label="Предыдущее изображение">‹</button>
+   <button id="orbNext" class="orb-gallery-arrow" type="button" aria-label="Следующее изображение">›</button>
+  </div>
+ </main>
+ <div id="orbCount" class="orb-gallery-count" aria-live="polite" aria-atomic="true"></div>
+</dialog>
 
 <dialog id="friendsAlbum" aria-labelledby="friendsAlbumDate">
   <div class="friends-album-backdrop" aria-hidden="true"><img class="friends-album-backdrop-image" src="./assets/images/day28-camp-background.png?v=__BUILD_VERSION__" width="1670" height="942" alt="" decoding="async"></div>

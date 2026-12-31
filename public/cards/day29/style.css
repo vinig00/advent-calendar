@@ -27,3 +27,268 @@
   .door.slytherin-door .ornament{height:36px;min-height:36px}
   .slytherin-emblem{width:48px;height:48px}
 }
+
+/* 31 December — Slytherin common room and aged bronze. 
+   All of the original front content, date logic and other days stay unchanged. */
+
+/* Real image elements, not long CSS custom-property URLs. The artwork is preloaded
+   and has its own layer above the ordinary winter wallpaper, below the calendar. */
+.slytherin-scene{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;background:#101914;opacity:0;transition:opacity .65s ease}
+.slytherin-scene-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;pointer-events:none}
+.page{z-index:2}
+.slytherin-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07130f1a,#07130f08 40%,#06110c22 100%);pointer-events:none}
+body.slytherin-hover .slytherin-scene{opacity:1}
+body.slytherin-hover{
+  --cream:#d9ceaf;--gold:#baa581;--muted:#d0c3a4;--line:#93805b88;
+}
+body.slytherin-hover .hero h1,body.slytherin-hover .hero h1 em{color:#d9ceaf;text-shadow:0 2px 6px #000d,0 0 25px #09110dc0}
+body.slytherin-hover .hero .intro,body.slytherin-hover .eyebrow,body.slytherin-hover .cal-head h2,body.slytherin-hover .progress-area{ text-shadow:0 2px 6px #000f}
+body.slytherin-hover .eyebrow::before,body.slytherin-hover .eyebrow::after{background:linear-gradient(90deg,transparent,#93805b)}
+body.slytherin-hover footer{color:#d0c3a4;border-color:#93805b77;text-shadow:0 1px 5px #000}
+body.slytherin-hover .sound-toggle,body.slytherin-hover .volume-control{background:#152016e6}
+body.slytherin-hover .volume-control input[type=range]{accent-color:#baa581}
+body.slytherin-hover .snow{opacity:0}
+.hero h1,.hero h1 em,.hero .intro,.hero .eyebrow,.cal-head h2{transition:color .65s ease,text-shadow .65s ease}
+.slytherin-fill,.slytherin-frame{display:block;position:absolute;pointer-events:none;opacity:0;transition:opacity .65s ease}
+.slytherin-fill{
+  z-index:-1;inset:5% 1.1% -.2%;border-radius:50% 50% 0 0 / 21% 21% 0 0;
+  background:radial-gradient(ellipse at 50% 27%,var(--light),transparent 90%),var(--base);
+}
+.slytherin-frame{
+  z-index:4;inset:-5.5% -9.5% -5.7%;
+  width:119%;height:111.2%;max-width:none;object-fit:fill;
+  filter:sepia(.92) saturate(.82) hue-rotate(2deg) brightness(.93) drop-shadow(0 5px 5px #0009);
+}
+body.slytherin-hover .door{
+  /* Keep the same bounding rectangles; there is no hit-box movement at the hover boundary. */
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  overflow:visible;transform:none!important;filter:none!important;opacity:1!important;
+}
+body.slytherin-hover .door::before,body.slytherin-hover .door::after,body.slytherin-hover .door .corner{opacity:0}
+body.slytherin-hover .door .slytherin-fill,body.slytherin-hover .door .slytherin-frame{opacity:1}
+body.slytherin-hover .door:nth-child(2) .slytherin-fill{background:linear-gradient(180deg,#b99cf2,#b89bf1 50%,#b799f1)}
+body.slytherin-hover .door:nth-child(3) .slytherin-fill{background:radial-gradient(ellipse at 50% 24%,#1b694c 0%,#104c38 44%,#082e25 100%)}
+body.slytherin-hover .door:nth-child(4) .slytherin-fill{background:linear-gradient(180deg,#d5e1dd,#d5e1de 42%,#cadedb 68%,#b9dad5)}
+/* The main artwork itself does not change; the outer ornament replaces the old inner border. */
+.door.slytherin-door:hover{transform:none}
+body.slytherin-hover .door.slytherin-door .slytherin-frame{filter:sepia(.92) saturate(.82) hue-rotate(2deg) brightness(1.02) drop-shadow(0 0 8px #baa58144) drop-shadow(0 5px 5px #0009)}
+body.slytherin-hover .door:focus-visible{outline:2px solid #d9ceaf;outline-offset:8px}
+@media(min-width:651px) and (max-width:900px){
+  .slytherin-frame{inset:-4.5% -8% -4.7%;width:116%;height:109.2%}
+}
+@media(max-width:650px){
+  .slytherin-frame{inset:-3.5% -6% -3.5%;width:112%;height:107%}
+  /* The final card spans two columns in the existing mobile layout: use matching metal edges
+     instead of distorting the tall arch horizontally. */
+  body.slytherin-hover .door:nth-child(5){border:2px solid #93805b!important;box-shadow:inset 0 0 0 3px #baa58150,0 4px 12px #0008!important}
+  body.slytherin-hover .door:nth-child(5) .slytherin-fill{inset:0;border-radius:4px}
+  body.slytherin-hover .door:nth-child(5) .slytherin-frame{display:none}
+}
+@media(prefers-reduced-motion:reduce){.slytherin-scene,.slytherin-fill,.slytherin-frame,.hero h1,.hero h1 em,.hero .intro,.hero .eyebrow,.cal-head h2{transition:none!important}}
+
+
+
+/* 31 December — fade from the ordinary snake emblem to the portrait on unlocked hover. */
+.slytherin-door>.ornament,.slytherin-door>.date-number,.slytherin-door>.month,
+.slytherin-door>.rule,.slytherin-door>.status{transition:opacity .55s ease}
+.slytherin-preview{
+ position:absolute;inset:5% 1.1% -.2%;
+ border-radius:50% 50% 0 0 / 21% 21% 0 0;
+ overflow:hidden;pointer-events:none;z-index:2;
+ display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+ opacity:0;transition:opacity .55s ease;background:#090e09;
+}
+.slytherin-preview .slytherin-photo{
+ position:absolute;inset:0;display:block;width:100%;height:100%;
+ object-fit:contain;object-position:center;pointer-events:none;
+}
+
+/* The precise image-sized stage uses the same aspect ratio as the source portrait.
+   All positions below are relative to its original 941 x 1672 pixel composition. */
+.slytherin-preview{container-type:size}
+.slytherin-portrait-stage{
+ position:absolute;left:50%;top:50%;width:100%;aspect-ratio:941 / 1672;
+ transform:translate(-50%,-50%);pointer-events:none;
+}
+@supports(width:1cqw){
+ .slytherin-portrait-stage{width:min(100cqw,56.2799cqh)}
+}
+.slytherin-preview .slytherin-portrait-stage .slytherin-photo{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+}
+.slytherin-hover-orb{
+ position:absolute;z-index:1;left:31.3%;top:68.2%;width:35.8%;aspect-ratio:1;
+ border-radius:50%;overflow:hidden;pointer-events:none;
+ mask-image:radial-gradient(circle closest-side,#000 0 72%,#000e 82%,#0006 93%,transparent 100%),
+  linear-gradient(to bottom,#000 0 79%,#000c 88%,transparent 98%);
+ mask-composite:intersect;
+ -webkit-mask-image:radial-gradient(circle closest-side,#000 0 72%,#000e 82%,#0006 93%,transparent 100%),
+  linear-gradient(to bottom,#000 0 79%,#000c 88%,transparent 98%);
+ -webkit-mask-composite:source-in;
+}
+.slytherin-hover-frame{
+ position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;
+ opacity:0;transition:opacity .55s ease;pointer-events:none;
+}
+.slytherin-hover-frame.is-active{opacity:1}
+.slytherin-hover-orb::after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 50% 40%,transparent 50%,#80dca926 82%,#b1e6b527 100%),
+  linear-gradient(140deg,#def7de22,transparent 28%);
+}
+@media(prefers-reduced-motion:reduce){.slytherin-hover-frame{transition:none!important}}
+
+.slytherin-preview .city-date{
+ z-index:2;top:11%;left:13%;font-size:clamp(17px,2.1vw,28px);
+ color:#f3e7c9;text-shadow:0 2px 6px #000,0 0 3px #000;
+}
+.door.slytherin-door .slytherin-preview .status{
+ position:absolute;z-index:2;left:8%;right:8%;bottom:8%;
+ margin:0;color:#e8dfc9;font-size:12px;
+ text-shadow:0 1px 5px #000,0 0 3px #000;
+}
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open)>.ornament,
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open)>.date-number,
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open)>.month,
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open)>.rule,
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open)>.status{opacity:0}
+body.slytherin-hover .slytherin-door:is(.is-available,.is-open) .slytherin-preview{opacity:1}
+@media(max-width:650px){
+ .slytherin-preview .city-date{font-size:18px}
+ .door.slytherin-door .slytherin-preview .status{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ .slytherin-preview,.slytherin-door>.ornament,.slytherin-door>.date-number,
+ .slytherin-door>.month,.slytherin-door>.rule,.slytherin-door>.status{transition:none!important}
+}
+
+
+/* 31 December — a full-screen crystal-ball album. */
+#slytherinGallery{
+ position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+ max-width:none;max-height:none;box-sizing:border-box;margin:0;
+ padding:clamp(12px,2.4vh,24px) clamp(10px,2.5vw,36px);
+ border:0;border-radius:0;background:#030a06;color:#d9ceaf;
+ box-shadow:none;text-align:center;overflow:auto;
+}
+#slytherinGallery[open]{display:flex;flex-direction:column;animation:orbReveal .45s ease both}
+#slytherinGallery::backdrop{background:#030a06;backdrop-filter:none}
+@keyframes orbReveal{from{opacity:0}to{opacity:1}}
+.orb-gallery-header{
+ display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);
+ align-items:center;gap:8px;min-height:42px;width:100%;flex-shrink:0;
+ position:sticky;top:0;z-index:5;background:#030a06;
+}
+.orb-gallery-back{
+ justify-self:start;border:1px solid #9a886865;border-radius:999px;
+ background:#122018;color:#ddcba5;padding:10px 15px;cursor:pointer;font-size:13px;
+ white-space:nowrap;transition:border-color .2s,background .2s;
+}
+.orb-gallery-back:hover,.orb-gallery-arrow:hover{background:#263a27;border-color:#c9b481}
+#slytherinGallery .orb-gallery-date{
+ grid-column:2;margin:0;font:normal clamp(1.05rem,2.1vw,1.5rem)/1.2 Georgia,serif;
+ color:#d5c7a6;letter-spacing:.045em;
+}
+
+.orb-gallery-sound{
+ grid-column:3;grid-row:1;justify-self:end;justify-content:flex-end;gap:6px;min-width:0;
+}
+#slytherinGallery .sound-toggle,#slytherinGallery .volume-control{
+ border-color:#9a886865;background:#122018;color:#ddcba5;
+}
+#slytherinGallery .sound-toggle:hover{background:#263a27;border-color:#c9b481}
+#slytherinGallery .volume-control input[type=range]{accent-color:#c9b481}
+@media(max-width:720px){
+ .orb-gallery-header{grid-template-columns:1fr auto;gap:8px}
+ .orb-gallery-sound{grid-column:1 / -1;grid-row:2;justify-self:end}
+}
+
+.orb-gallery-content{
+ flex:1 0 auto;display:grid;place-items:center;min-height:0;padding:0;margin:0;width:100%;
+}
+.orb-stage{
+ position:relative;isolation:isolate;width:min(100%,calc(200dvh - 232px),1520px);
+ aspect-ratio:1/1;max-width:100%;
+}
+.orb-art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.orb-vision{
+ position:absolute;z-index:1;left:15.5%;top:5.7%;width:68.1%;aspect-ratio:1;
+ border-radius:50%;overflow:hidden;pointer-events:none;
+ mask-image:radial-gradient(circle closest-side,#000 0 72%,#000d 84%,#0005 94%,transparent 100%),
+   linear-gradient(to bottom,#000 0 77%,#000e 82%,transparent 94%);
+ mask-composite:intersect;
+ -webkit-mask-image:radial-gradient(circle closest-side,#000 0 72%,#000d 84%,#0005 94%,transparent 100%),
+   linear-gradient(to bottom,#000 0 77%,#000e 82%,transparent 94%);
+ -webkit-mask-composite:source-in;
+}
+.orb-vision img{
+ width:100%;height:100%;display:block;object-fit:cover;object-position:center;box-sizing:border-box;
+}
+.orb-vision::after{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle at 50% 45%,transparent 55%,#143c1f51 79%,#5fae6b24 100%),
+  linear-gradient(140deg,#d9ffd51b,transparent 30%);
+}
+
+#orbVisionImage[hidden],#orbVisionText[hidden],#orbVisionFinalText[hidden]{display:none!important}
+.orb-vision.is-text{
+ pointer-events:auto;mask-image:none;-webkit-mask-image:none;
+}
+.orb-vision.is-text::after{display:none}
+#orbVisionText{
+ position:absolute;left:14%;right:14%;top:17%;bottom:21%;
+ overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:4px 8px 6px 5px;
+ scrollbar-width:thin;scrollbar-color:#bca68180 transparent;
+ font-family:Georgia,"Times New Roman",serif;
+ font-size:clamp(14px,1.35vw,24px);line-height:1.52;
+ color:#f3e7d1;text-shadow:0 1px 3px #000b;
+ text-align:justify;text-justify:inter-word;hyphens:auto;
+ overflow-wrap:break-word;
+}
+#orbVisionText p{
+ margin:0 0 .58em;max-width:none;font:inherit;color:inherit;text-align:justify;text-indent:1.5em;
+}
+#orbVisionText p:last-child{margin-bottom:0}
+#orbVisionText:focus-visible{outline:1px solid #d5c7a6a0;outline-offset:-1px}
+
+#orbVisionFinalText{
+ position:absolute;left:15%;right:15%;top:17%;bottom:21%;
+ display:grid;place-items:center;overflow:auto;text-align:center;
+}
+#orbVisionFinalText p{
+ margin:0;max-width:none;color:#f3e7d1;
+ font:normal clamp(17px,2.4vw,36px)/1.45 Georgia,"Times New Roman",serif;
+ text-align:center;text-shadow:0 2px 6px #000b;text-wrap:balance;
+}
+
+@media(max-width:650px){
+ #orbVisionText{font-size:14px;line-height:1.42;left:13%;right:13%;padding:3px 5px}
+}
+
+.orb-gallery-arrow{
+ position:absolute;top:39%;transform:translateY(-50%);z-index:2;
+ display:grid;place-items:center;width:clamp(32px,5vw,52px);height:clamp(32px,5vw,52px);
+ border:1px solid #99855f9c;border-radius:50%;background:#102018d9;
+ color:#decda5;font:normal clamp(26px,4vw,36px)/.8 Georgia,serif;
+ cursor:pointer;padding:0 0 4px;box-shadow:0 3px 12px #0006;
+ transition:background .2s,border-color .2s;
+}
+#orbPrev{left:1.5%}
+#orbNext{right:1.5%}
+.orb-gallery-arrow:focus-visible,.orb-gallery-back:focus-visible{
+ outline:2px solid #dccba2;outline-offset:4px;
+}
+.orb-gallery-count{
+ flex-shrink:0;min-height:18px;text-align:center;font-size:13px;
+ color:#a99b80;letter-spacing:.18em;font-variant-numeric:tabular-nums;padding:2px 0;
+}
+@media(max-width:650px){
+ .orb-gallery-back{padding:9px 10px;font-size:12px}
+ #slytherinGallery{padding:10px 6px 12px}
+ .orb-stage{width:min(100%,calc(200dvh - 210px),1520px)}
+ .orb-gallery-arrow{width:32px;height:32px;font-size:26px}
+ #orbPrev{left:1%}#orbNext{right:1%}
+}
+@media(prefers-reduced-motion:reduce){
+ #slytherinGallery[open]{animation:none}
+}
