@@ -10,12 +10,14 @@
 <link rel="stylesheet" href="./cards/day27/style.css?v=__BUILD_VERSION__">
 <link rel="stylesheet" href="./cards/day28/style.css?v=__BUILD_VERSION__">
 <link rel="stylesheet" href="./cards/day29/style.css?v=__BUILD_VERSION__">
+<link rel="stylesheet" href="./cards/day30/style.css?v=__BUILD_VERSION__">
 </head>
 <body>
 <div class="city-scene" aria-hidden="true"></div>
 <div class="friends-scene" aria-hidden="true"><img class="friends-scene-image" src="./assets/images/day28-camp-background.png?v=__BUILD_VERSION__" width="1670" height="942" alt="" decoding="async" fetchpriority="high"></div>
 <div class="slytherin-scene" aria-hidden="true"><img class="slytherin-scene-image" src="./assets/images/day29-common-room.png?v=__BUILD_VERSION__" width="1575" height="999" alt="" decoding="async" fetchpriority="high" draggable="false"></div>
 <img id="slytherin-frame-asset" src="./assets/images/day29-bronze-frame.png?v=__BUILD_VERSION__" alt="" hidden decoding="async" draggable="false">
+<div class="jan1-scene" aria-hidden="true"><img class="jan1-scene-image" src="./assets/images/day30-hover-background.png?v=__BUILD_VERSION__" width="1670" height="941" alt="" decoding="async" fetchpriority="high" draggable="false"></div>
 <div class="snow" aria-hidden="true"></div>
 <div class="page">
 <header class="topbar"><div class="top-actions"><div class="sound-controls"><button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="pageVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="pageVolumeValue" for="pageVolume">76%</output></label></div><div class="year" id="calendarYear">2026–2027</div></div></header>
@@ -32,6 +34,19 @@
 </main>
 <footer><span>Окошки открываются по московскому времени</span></footer>
 </div>
+<dialog id="jan1Gallery" aria-labelledby="jan1GalleryDate">
+  <header class="jan1-gallery-header"><button type="button" class="jan1-gallery-back" id="jan1GalleryClose">← К календарю</button><h2 class="jan1-gallery-date" id="jan1GalleryDate">1 января</h2><div class="sound-controls jan1-gallery-sound"><button type="button" class="sound-toggle" id="jan1GallerySound" aria-pressed="false">♪ Включить звук</button><label class="volume-control"><span aria-hidden="true">♫</span><input type="range" id="jan1GalleryVolume" min="0" max="100" step="1" value="76" aria-label="Громкость музыки"><output id="jan1GalleryVolumeValue" for="jan1GalleryVolume">76%</output></label></div></header>
+  <main class="jan1-gallery-main"><div class="jan1-stage" id="jan1Stage">
+    <img class="jan1-pendant-art" src="./assets/images/day30-pendant-gallery.png?v=__BUILD_VERSION__" width="1254" height="1254" alt="" aria-hidden="true" decoding="async" draggable="false">
+    <button type="button" class="jan1-photo" data-jan1-index="0" style="--x:50%;--y:22%" aria-label="Фото 1" aria-pressed="false"><span class="jan1-photo-placeholder">Фото 1</span><img alt="" hidden></button>
+    <button type="button" class="jan1-photo" data-jan1-index="1" style="--x:81%;--y:42.5%" aria-label="Фото 2" aria-pressed="false"><span class="jan1-photo-placeholder">Фото 2</span><img alt="" hidden></button>
+    <button type="button" class="jan1-photo" data-jan1-index="2" style="--x:71%;--y:81.5%" aria-label="Фото 3" aria-pressed="false"><span class="jan1-photo-placeholder">Фото 3</span><img alt="" hidden></button>
+    <button type="button" class="jan1-photo" data-jan1-index="3" style="--x:29%;--y:81.5%" aria-label="Фото 4" aria-pressed="false"><span class="jan1-photo-placeholder">Фото 4</span><img alt="" hidden></button>
+    <button type="button" class="jan1-photo" data-jan1-index="4" style="--x:19%;--y:42.5%" aria-label="Фото 5" aria-pressed="false"><span class="jan1-photo-placeholder">Фото 5</span><img alt="" hidden></button>
+    <div class="jan1-caption" id="jan1Caption" aria-live="polite" aria-atomic="true"></div>
+  </div></main>
+</dialog>
+
 <dialog id="surprise" aria-labelledby="modalHeading"><button type="button" class="close" id="closeDialog" aria-label="Закрыть">×</button><div class="modal-icon" id="modalIcon" aria-hidden="true"></div><div class="modal-date" id="modalDate"></div><h2 id="modalHeading"></h2><p id="modalText"></p><div class="modal-task" id="task"><strong>Маленькое задание</strong><span id="taskText"></span></div><button type="button" class="primary" id="modalButton">Хорошо</button></dialog>
 
 <dialog id="slytherinGallery" aria-labelledby="slytherinGalleryDate">

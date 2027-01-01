@@ -1,0 +1,80 @@
+
+/* 1 January: pendant in the ordinary closed-card face. */
+.door#door-30 .ornament{position:relative;width:68px;height:52px;min-height:52px;overflow:visible}
+.jan1-emblem{position:absolute;display:block;left:50%;top:50%;width:68px;height:68px;background:url("../../assets/images/day30-pendant-icon.png?v=__BUILD_VERSION__") center/contain no-repeat;filter:saturate(.78) brightness(1.05);transform:translate(-50%,-50%)}
+@media (min-width:651px) and (max-width:900px){.jan1-emblem{width:62px;height:62px}}
+@media (max-width:650px){.door#door-30 .ornament{height:36px;min-height:36px}.jan1-emblem{width:48px;height:48px}}
+
+
+/* January 1: the illustrated tarot card replaces only the ordinary face on unlocked hover. */
+#door-30 .jan1-tarot-preview{position:absolute;inset:0;z-index:2;display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#101719;opacity:0;pointer-events:none;transition:opacity .55s ease}
+#door-30 > :is(.corner,.ornament,.date-number,.month,.rule,.status){transition:opacity .55s ease}
+#door-30.is-available:focus-visible,#door-30.is-open:focus-visible{filter:none;transform:none;border-color:transparent;border-radius:0}
+#door-30:is(.is-available,.is-open):focus-visible .jan1-tarot-preview{opacity:1}
+#door-30:is(.is-available,.is-open):focus-visible > :is(.corner,.ornament,.date-number,.month,.rule,.status){opacity:0}
+@media (hover:hover) and (pointer:fine){
+ #door-30:is(.is-available,.is-open):hover{filter:none;transform:translateY(-7px);border-color:transparent;border-radius:0;box-shadow:0 12px 30px #040b158c,0 0 24px #ecca8740}
+ #door-30:is(.is-available,.is-open):hover .jan1-tarot-preview{opacity:1}
+ #door-30:is(.is-available,.is-open):hover > :is(.corner,.ornament,.date-number,.month,.rule,.status){opacity:0}
+}
+@media(prefers-reduced-motion:reduce){#door-30 .jan1-tarot-preview,#door-30 > :is(.corner,.ornament,.date-number,.month,.rule,.status){transition:none!important}}
+
+
+/* January 1: the winter wallpaper fades to black, then the violet eyes emerge. */
+.jan1-scene{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;background:#000;opacity:0;transition:opacity .65s ease}
+.jan1-scene-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center top;pointer-events:none;opacity:0;transition:opacity .72s ease}
+body.jan1-hover .jan1-scene{opacity:1}
+body.jan1-hover .jan1-scene-image{opacity:1;transition-delay:.18s}
+body.jan1-hover .snow{opacity:0}
+@media (prefers-reduced-motion:reduce){.jan1-scene,.jan1-scene-image{transition:none!important}}
+
+
+/* January 1 opened gallery: the original dark-metal pendant and five photographs. */
+body.jan1-open{overflow:hidden}
+body.jan1-open .jan1-scene{opacity:1}
+body.jan1-open .jan1-scene-image{opacity:1;transition-delay:0s}
+body.jan1-open .snow{opacity:0}
+body.jan1-open .page{opacity:.42;pointer-events:none}
+#jan1Gallery{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px 22px 10px;border:0;border-radius:0;box-shadow:none;background:transparent;color:#f3e8da;text-align:center;overflow:hidden;overscroll-behavior:contain;--jan1-stage-size:min(920px,calc(100vw - 46px),calc(100dvh - 82px));--jan1-selected-ratio:1}
+#jan1Gallery[open]{display:flex;flex-direction:column;animation:none}
+#jan1Gallery::backdrop{background:rgba(0,0,0,.75)}
+.jan1-gallery-header{position:relative;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:1320px;margin:0 auto;min-height:42px;gap:12px;flex-shrink:0}
+.jan1-gallery-back{justify-self:start;padding:9px 14px;border:1px solid #aeb9ca68;border-radius:999px;background:#111018de;color:#e9dfed;font-size:13px;white-space:nowrap;backdrop-filter:blur(8px)}
+.jan1-gallery-date{font:normal clamp(19px,2.4vw,27px)/1.2 Georgia,"Times New Roman",serif;color:#e9deeb;letter-spacing:.03em;margin:0;white-space:nowrap;text-shadow:0 2px 6px #000}
+#jan1Gallery .jan1-gallery-main{width:100%;margin:auto 0;padding:0;display:grid;place-items:center;min-height:0;flex:1 0 auto}
+.jan1-stage{position:relative;width:var(--jan1-stage-size);aspect-ratio:1;max-width:100%;isolation:isolate;margin:4px auto}
+.jan1-pendant-art{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;transform:scale(1.45);transform-origin:50% 55%;filter:drop-shadow(0 12px 26px #000c)}
+.jan1-photo{position:absolute;left:var(--x);top:var(--y);width:17%;aspect-ratio:4/3;display:grid;place-items:center;padding:0;border:1px solid #b5afbba0;border-radius:7px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#42404d,#24212d 55%,#16131d);color:#e5dfeb;box-shadow:0 5px 16px #000b;transform:translate(-50%,-50%) scale(1);transition:left .46s cubic-bezier(.2,.7,.25,1),top .46s cubic-bezier(.2,.7,.25,1),width .46s cubic-bezier(.2,.7,.25,1),height .46s cubic-bezier(.2,.7,.25,1),transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease;z-index:2;cursor:pointer}
+.jan1-photo:hover{border-color:#d6c0ff;box-shadow:0 0 15px #8f68c85c,0 6px 16px #000b}
+.jan1-photo[aria-pressed="true"]{left:50%;top:51.75%;width:min(43%,calc(45.5% * var(--jan1-selected-ratio)));height:min(45.5%,calc(43% / var(--jan1-selected-ratio)));min-width:0;min-height:0;aspect-ratio:auto;transform:translate(-50%,-50%);z-index:5;display:block;padding:0;border-color:#e3c9ff;box-shadow:0 0 0 2px #cba7ed60,0 0 24px #a16ae884,0 8px 20px #000d;transition:border-color .28s ease,box-shadow .28s ease;animation:jan1-photo-arrive .6s cubic-bezier(.22,.68,.26,1) both}
+@keyframes jan1-photo-arrive{0%{left:var(--x);top:var(--y);width:17%;height:12.75%}48%{left:50%;top:50%;width:min(35%,calc(36% * var(--jan1-selected-ratio)));height:min(36%,calc(35% / var(--jan1-selected-ratio)))}100%{left:50%;top:51.75%;width:min(43%,calc(45.5% * var(--jan1-selected-ratio)));height:min(45.5%,calc(43% / var(--jan1-selected-ratio)))}}
+.jan1-photo:focus-visible{outline:2px solid #f5e4ff;outline-offset:3px}
+.jan1-photo img{width:100%;height:100%;display:block;object-fit:contain;background:#17141c}
+.jan1-photo[aria-pressed="true"] img{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:#17141c}
+.jan1-photo-placeholder{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(10px,1.3vw,15px);color:#d8d1e1}
+.jan1-photo [hidden]{display:none!important}
+.jan1-caption{position:absolute;z-index:4;left:90.5%;top:51.75%;transform:translateY(-50%);width:min(580px,calc(50vw - 40.5% - 16px));max-height:84%;min-height:26%;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;padding:clamp(14px,1.65vw,24px);text-align:justify;border:1px solid #c1a8da42;border-radius:10px;background:rgba(23,18,31,.78);box-shadow:0 6px 18px #0008;color:#f2e7ec;text-shadow:0 1px 5px #000;font:normal clamp(17px,calc(1.45vw + 2px),24px)/1.48 Georgia,"Times New Roman",serif;scrollbar-width:thin;overflow-wrap:break-word;hyphens:auto;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+.jan1-caption p{margin:0 0 .7em;text-indent:1.5em;flex-shrink:0}.jan1-caption p:last-child{margin-bottom:0}
+.jan1-stage.has-selection .jan1-caption{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease,visibility 0s linear}
+@media (min-width:1000px) and (min-aspect-ratio:8/5){
+  #jan1Gallery{--jan1-large-width:min(650px,calc(50vw - var(--jan1-stage-size) * .405 - 16px));--jan1-large-height:min(81dvh,calc(100dvh - 100px))}
+  .jan1-photo[aria-pressed="true"]{left:9.5%;top:50%;width:min(var(--jan1-large-width),calc(var(--jan1-large-height) * var(--jan1-selected-ratio)));height:min(var(--jan1-large-height),calc(var(--jan1-large-width) / var(--jan1-selected-ratio)));transform:translate(-100%,-50%);animation-name:jan1-photo-arrive-wide}
+  .jan1-caption{left:90.5%;top:50%;width:min(580px,calc(50vw - 40.5% - 16px));max-height:84%;min-height:30%}
+}
+@keyframes jan1-photo-arrive-wide{0%{left:var(--x);top:var(--y);width:17%;height:12.75%;transform:translate(-50%,-50%)}48%{left:50%;top:50%;width:min(35%,calc(36% * var(--jan1-selected-ratio)));height:min(36%,calc(35% / var(--jan1-selected-ratio)));transform:translate(-50%,-50%)}100%{left:9.5%;top:50%;width:min(var(--jan1-large-width),calc(var(--jan1-large-height) * var(--jan1-selected-ratio)));height:min(var(--jan1-large-height),calc(var(--jan1-large-width) / var(--jan1-selected-ratio)));transform:translate(-100%,-50%)}}
+@media (max-width:900px),(max-aspect-ratio:5/4){
+  #jan1Gallery{overflow:auto;--jan1-detail-height:min(calc(var(--jan1-stage-size) * .98 / var(--jan1-selected-ratio)),72dvh);--jan1-detail-caption-height:min(60dvh,480px)}
+  #jan1Gallery .jan1-gallery-main{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:0 0 auto;margin:0}
+  #jan1Gallery .jan1-gallery-main:has(.jan1-stage.has-selection)::after{content:"";display:block;width:100%;flex-shrink:0;height:calc(var(--jan1-detail-height) + var(--jan1-detail-caption-height) + 56px)}
+  .jan1-photo[aria-pressed="true"]{left:50%;top:calc(100% + 16px);width:calc(var(--jan1-detail-height) * var(--jan1-selected-ratio));height:var(--jan1-detail-height);transform:translate(-50%,0);animation-name:jan1-photo-arrive-mobile}
+  .jan1-caption{left:1%;top:calc(100% + 30px + var(--jan1-detail-height));transform:none;width:98%;max-height:var(--jan1-detail-caption-height);min-height:18%;font-size:clamp(17px,calc(3vw + 2px),21px);padding:16px}
+}
+@media (max-width:650px){#jan1Gallery{padding:10px 8px 7px;--jan1-stage-size:min(calc(100vw - 16px),calc(100dvh - 62px))}.jan1-gallery-header{min-height:38px;gap:5px}.jan1-gallery-back{font-size:12px;padding:7px 8px}.jan1-gallery-date{font-size:19px}.jan1-stage{margin:0 auto}.jan1-photo{border-radius:4px}.jan1-caption{font-size:clamp(16px,calc(4vw + 2px),19px);padding:12px;border-radius:6px}}
+@keyframes jan1-photo-arrive-mobile{0%{left:var(--x);top:var(--y);width:17%;height:12.75%;transform:translate(-50%,-50%)}48%{left:50%;top:50%;width:min(35%,calc(36% * var(--jan1-selected-ratio)));height:min(36%,calc(35% / var(--jan1-selected-ratio)));transform:translate(-50%,-50%)}100%{left:50%;top:calc(100% + 16px);width:calc(var(--jan1-detail-height) * var(--jan1-selected-ratio));height:var(--jan1-detail-height);transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){.jan1-photo,.jan1-caption{transition:none!important;animation:none!important}}
+
+/* Shared sound control for the January 1 gallery. */
+.jan1-gallery-sound{grid-column:3;grid-row:1;justify-self:end;justify-content:flex-end;gap:6px;min-width:0}
+#jan1Gallery .sound-toggle,#jan1Gallery .volume-control{background:#17121feb;color:#e9dfed;border-color:#aeb9ca68}
+#jan1Gallery .volume-control input[type=range]{accent-color:#cba7ed}
+@media(max-width:720px){.jan1-gallery-header{grid-template-columns:1fr auto;gap:6px}.jan1-gallery-sound{grid-column:1 / -1;grid-row:2;justify-self:end;flex-wrap:wrap}}

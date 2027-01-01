@@ -6,13 +6,16 @@ class Animation {
  cancel(){if(this.playState==='running')this.reject(new Error('AbortError'));this.playState='idle';this.el.animations.delete(this);}
 }
 class El{
- constructor(){this.listeners={};this.style={};this.map={};this.open=false;this.paused=true;this.animations=new Set();
- this.classList={set:new Set(),add(n){this.set.add(n)},toggle(n,b){b?this.set.add(n):this.set.delete(n)},contains(n){return this.set.has(n)}}}
+ constructor(){this.listeners={};this.style={setProperty(n,v){this[n]=v}};this.map={};this.children=[];this.attrs={};this.open=false;this.paused=true;this.animations=new Set();
+ this.classList={set:new Set(),add(n){this.set.add(n)},remove(n){this.set.delete(n)},toggle(n,b){b?this.set.add(n):this.set.delete(n)},contains(n){return this.set.has(n)}}}
  addEventListener(n,f){(this.listeners[n]??=[]).push(f)}
  fire(n,e={}){for(const f of this.listeners[n]??[])f({target:this,preventDefault(){},...e})}
  append(el){if(el.id)nodes[el.id]=el}
  querySelector(s){return this.map[s]??=new El}
- setAttribute(){}
+ querySelectorAll(s){assert.equal(s,'.jan1-photo');return this.photoButtons??=Array.from({length:5},()=>new El)}
+ setAttribute(n,v){this.attrs[n]=String(v)}
+ replaceChildren(){this.children=[]}
+ appendChild(el){this.children.push(el)}
  matches(){return false}
  getBoundingClientRect(){return {left:20,top:20,width:200,height:300,right:220,bottom:320}}
  showModal(){this.open=true}
@@ -180,13 +183,56 @@ const card=get('door-27'),dialog=get('cityDialog'),cover=dialog.querySelector('.
  get('slytherinGallerySound').fire('click');await flush();assert(!ev('cityAudio.paused'));
  get('slytherinGalleryClose').fire('click');assert(!gallery.open);assert(ev('cityAudio.paused'));
  third.fire('click');checkPage(1);gallery.fire('cancel');assert(!gallery.open);
- for(let slot=30;slot<=31;slot++){
-   now=Date.UTC(2026,11,29+slot-27)-3*3600000;ev('tick()');
-   get('door-'+slot).fire('click');
-   assert.equal(get('modalHeading').textContent,'');
-   assert.equal(get('modalHeading').hidden,true);
-   get('closeDialog').fire('click');
+ // The 1 January gallery has its own two tracks, follows the same clock lock,
+ // and shares the global sound/volume settings. Switching pictures must not restart playback.
+ const fourth=get('door-30'),janGallery=get('jan1Gallery'),janUnlock=Date.UTC(2026,11,31,21);
+ assert.match(fourth.querySelector('.ornament').innerHTML,/jan1-emblem/);
+ assert.match(index,/day30-hover-background\.png/);assert.match(index,/day30-pendant-gallery\.png/);
+ assert.equal((index.match(/data-jan1-index="/g)||[]).length,5);
+ now=janUnlock-1;ev('tick()');
+ fourth.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert(!body.classList.contains('jan1-hover'));assert(ev('cityAudio.paused'));
+ now++;ev('tick()');await flush();
+ assert(body.classList.contains('jan1-hover'));assert.equal(ev('loadedTrack'),'jan1Hover');
+ assert.match(ev('cityAudio.src'),/day30-wolven-storm\.mp3/);
+ assert(!ev('cityAudio.paused'));assert(ev('cityAudio.loop'));
+ fourth.fire('pointerleave');await flush();assert(ev('cityAudio.paused'));
+ fourth.fire('pointerenter',{pointerType:'touch'});await flush();assert(ev('cityAudio.paused'));
+ fourth.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert.equal(ev('loadedTrack'),'jan1Hover');assert.equal(ev('cityAudio.volume'),.35);
+ third.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert(!body.classList.contains('jan1-hover'));assert.equal(ev('loadedTrack'),'slytherinHover');
+ third.fire('pointerleave');fourth.fire('pointerenter',{pointerType:'mouse'});await flush();
+ assert.equal(ev('loadedTrack'),'jan1Hover');
+ fourth.fire('click');await flush();
+ assert(janGallery.open);assert(body.classList.contains('jan1-open'));assert(!body.classList.contains('jan1-hover'));
+ assert.equal(ev('loadedTrack'),'jan1Album');assert.match(ev('cityAudio.src'),/day30-vagabond\.mp3/);
+ assert(ev('cityAudio.loop'));assert(!ev('cityAudio.paused'));
+ const initialToken=ev('playToken');
+ const janButtons=janGallery.querySelectorAll('.jan1-photo');
+ for(let i=0;i<5;i++){
+   janButtons[i].fire('click');
+   assert.equal(ev('jan1SelectedIndex'),i);
+   assert.equal(janButtons[i].attrs['aria-pressed'],'true');
+   assert.equal(janButtons[i].querySelector('img').hidden,false);
+   assert.match(janButtons[i].querySelector('img').src,new RegExp('day30-gallery-'+String(i+1).padStart(2,'0')+'\\.webp'));
+   assert.equal(get('jan1Caption').children.map(p=>p.textContent).join('\n'),ev('JAN1_GALLERY_ITEMS['+i+'].text'));
+   assert.equal(ev('playToken'),initialToken);
  }
+ janButtons[4].fire('click');assert.equal(ev('jan1SelectedIndex'),-1);
+ janButtons[4].fire('keydown',{key:'ArrowRight'});assert.equal(ev('jan1SelectedIndex'),0);
+ assert.equal(ev('playToken'),initialToken);
+ get('jan1GalleryVolume').value='67';get('jan1GalleryVolume').fire('input');
+ assert.equal(ev('cityAudio.volume'),.67);assert.equal(get('pageVolume').value,'67');
+ get('jan1GallerySound').fire('click');await flush();assert(ev('cityAudio.paused'));
+ get('jan1GallerySound').fire('click');await flush();assert(!ev('cityAudio.paused'));
+ get('jan1GalleryClose').fire('click');await flush();
+ assert(!janGallery.open);assert(!body.classList.contains('jan1-open'));assert(ev('cityAudio.paused'));assert.equal(ev('desiredTrack'),null);
+ // Opening directly without hovering starts the album track, and cancellation stops it.
+ fourth.fire('click');await flush();assert(janGallery.open);assert.equal(ev('loadedTrack'),'jan1Album');
+ janGallery.fire('cancel');await flush();assert(!janGallery.open);assert(ev('cityAudio.paused'));
+ now=Date.UTC(2026,11,29+31-27)-3*3600000;ev('tick()');
+ get('door-31').fire('click');assert.equal(get('modalHeading').textContent,'');assert.equal(get('modalHeading').hidden,true);get('closeDialog').fire('click');
  assert.equal(get('progressText').textContent,'Открыто 5 из 5');
- console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, six tracks, album typography, Slytherin gallery and hover cycles, background switching, volume/mute and open/close cycles');
+ console.log('PASS: all five midnight unlocks, blocked ?preview=1, progress, eight tracks, album typography, Slytherin and January galleries, hover cycles, background switching, volume/mute and open/close cycles');
 })().catch(e=>{console.error(e);process.exit(1)});
